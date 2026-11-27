@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore — anchor-first itinerary</title>
+<style>
+  :root{
+    --bg:#F6F4EF; --ink:#141311; --muted:#6B6558; --line:#E2DDD2;
+    --accent:#9A3412; --accent-soft:#F3E5DE; --card:#FFFFFF;
+    --anchor:#1D4ED8; --anchor-soft:#E4ECFD; --meal:#166534; --meal-soft:#E3F0E8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:28px 20px 80px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin-bottom:16px}
+  .step h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin:0 0 14px;font-weight:600}
+  .step h2 b{color:var(--accent)}
+  .step h2 .hint{text-transform:none;letter-spacing:0;font-weight:400;color:#9C9484}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--ink)}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 14px;font-size:13.5px;cursor:pointer;user-select:none;transition:.12s}
+  .chip:hover{border-color:#C9C2B4}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* --- picture cards for choosing must-haves --- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:11px}
+  .pc{border:1.5px solid var(--line);border-radius:11px;overflow:hidden;
+    background:#fff;cursor:pointer;transition:.13s;position:relative}
+  .pc:hover{border-color:#C0B8A8;transform:translateY(-1px)}
+  .pc.on{border-color:var(--accent);box-shadow:0 0 0 2.5px var(--accent-soft)}
+  .pc .ph{height:94px;background:#EDE9E0 center/cover no-repeat;position:relative}
+  .pc .ph.none{display:flex;align-items:center;justify-content:center;
+    color:#B3AB9C;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .pc .bd{padding:9px 10px 11px}
+  .pc .t{font-weight:600;font-size:13.2px;line-height:1.3}
+  .pc .w{font-size:11.6px;color:var(--muted);margin-top:4px;line-height:1.42;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pc .pz{position:absolute;top:7px;right:7px;background:rgba(20,19,17,.78);
+    color:#fff;font-size:10.5px;padding:2.5px 7px;border-radius:5px;font-weight:600}
+  .pc .tick{display:none}
+  .pc.on .tick{position:absolute;top:7px;left:7px;background:var(--accent);
+    color:#fff;width:21px;height:21px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .areahead{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--muted);margin:18px 0 8px;font-weight:600}
+  .areahead:first-child{margin-top:0}
+
+  button.go{background:var(--accent);color:#fff;border:0;border-radius:9px;
+    padding:12px 26px;font:600 15px/1 inherit;cursor:pointer}
+  button.go:hover{background:#7F2A0F}
+  .ghost{background:#fff;border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .ghost.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* --- itinerary --- */
+  .cols{display:grid;grid-template-columns:1fr;gap:16px}
+  .cols.cmp{grid-template-columns:1fr 1fr}
+  @media(max-width:980px){.cols.cmp{grid-template-columns:1fr}}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;margin-bottom:14px}
+  .day h3{margin:0 0 2px;font-size:16.5px}
+  .dmeta{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .map{width:100%;height:auto;display:block;border:1px solid var(--line);
+    border-radius:10px;margin:0 0 16px;background:#D9E8F0}
+  .band{font-size:10.8px;text-transform:uppercase;letter-spacing:.09em;
+    color:#A39B8C;font-weight:700;margin:15px 0 7px;padding-bottom:4px;
+    border-bottom:1px solid #F0ECE3}
+  .band:first-of-type{margin-top:0}
+  .st{display:grid;grid-template-columns:62px 1fr 104px;gap:13px;padding:11px 0;
+    align-items:start}
+  .st+.st{border-top:1px solid #F3EFE7}
+  .pinno{display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;border-radius:50%;background:#EDE9E0;color:#6B6558;
+    font-size:10.5px;font-weight:700;margin-right:7px;vertical-align:1px}
+  .st.home .nm{font-size:13.5px;color:#4A4336}
+  .thumb.hm{display:flex;align-items:center;justify-content:center;
+    background:#EFEBE2;font-size:24px}
+  /* time, duration and price each get their own element on the right, so the
+     eye can scan one column for "when" instead of parsing a sentence */
+  .meta{display:flex;flex-direction:column;gap:5px;align-items:flex-end;text-align:right}
+  .mt{font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+  .mt.fx{color:#92400E}
+  .mt small{display:block;font-size:9.6px;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;color:#A39B8C;margin-bottom:1px}
+  .mt.fx small{color:#B4833A}
+  .md{font-size:11.3px;background:#F1EDE4;color:#5E574A;padding:3px 8px;
+    border-radius:5px;white-space:nowrap}
+  .mc{font-size:11.3px;padding:3px 8px;border-radius:5px;font-weight:600;white-space:nowrap}
+  .mc.paid{background:var(--accent-soft);color:var(--accent)}
+  .mc.free{background:#E7EFE8;color:#3F6B49}
+  @media(max-width:620px){
+    .st{grid-template-columns:52px 1fr}
+    .meta{grid-column:1/-1;flex-direction:row;align-items:center;
+      justify-content:flex-start;text-align:left;padding-left:65px}
+    .mt small{display:inline;margin:0 4px 0 0}
+  }
+  .st .thumb{width:62px;height:62px;border-radius:8px;background:#EDE9E0 center/cover;}
+  .st .nm{font-weight:600;font-size:14.5px}
+  .st .ds{font-size:12.6px;color:#554F44;margin-top:5px}
+  .st .tip{font-size:12.4px;color:#5B4A2E;background:#FDF8EC;border-left:2.5px solid #D9B96A;padding:5px 9px;border-radius:0 6px 6px 0;margin-top:5px}
+  .st .why{font-size:12.3px;color:var(--muted);margin-top:4px;font-style:italic}
+  .tag{font-size:10.2px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-left:7px;vertical-align:1.5px}
+  .t-anchor{background:var(--anchor-soft);color:var(--anchor)}
+  .t-fixed{background:#FDF0D5;color:#92400E}
+  .t-meal{background:var(--meal-soft);color:var(--meal)}
+  .t-free{background:#EFEDE7;color:#7A7266}
+  .hop{font-size:11.8px;color:#9C9484;padding:5px 0 5px 74px;display:flex;gap:6px;align-items:center}
+  .hop b{color:#6B6558;font-weight:600}
+  .warn{background:#FEF3F2;border:1px solid #FBD5D1;color:#912018;
+    border-radius:9px;padding:11px 14px;font-size:13px;margin-bottom:14px}
+  .ok{background:var(--accent-soft);border:1px solid #E7D2C8;color:#7F2A0F;
+    border-radius:9px;padding:11px 14px;font-size:13px;margin-bottom:14px}
+  .panel-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);font-weight:700;margin:0 0 9px}
+  .mine .nm{font-weight:500}
+  .mine .st{grid-template-columns:96px 1fr}
+  .mine .tm{font-size:12.3px;color:var(--muted)}
+  .legend{font-size:12px;color:var(--muted);margin-top:18px}
+  .legend span{margin-right:16px}
+  a.src{color:#A9A091;font-size:11px;text-decoration:none}
+  a.src:hover{text-decoration:underline}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Singapore — anchor-first itinerary</h1>
+<p class="sub">Choose what you'd book first. The days are built around those, not the other way round.</p>
+
+<div class="step">
+  <h2><b>1.</b> When are you going?</h2>
+  <div class="row">
+    <div><label>Arrival date</label><input type="date" id="start" value="2026-12-21"></div>
+    <div><label>Nights</label><input type="number" id="nights" value="3" min="1" max="7" style="width:76px"></div>
+    <div><label>Where are you staying? <span style="color:#A39B8C">optional</span></label>
+      <select id="hotel"></select></div>
+    <div><label>Pace — change it any time, the plan redraws</label>
+      <select id="pace">
+        <option value="relaxed">Relaxed — 4 stops, long and unhurried</option>
+        <option value="balanced" selected>Balanced — 5 stops, room to breathe</option>
+        <option value="packed">Packed — 7 stops, like your own sheet</option>
+      </select></div>
+  </div>
+</div>
+
+<div class="step">
+  <h2><b>2.</b> What kind of trip? <span class="hint">pick any</span></h2>
+  <div class="chips" id="themes"></div>
+</div>
+
+<div class="step">
+  <h2><b>3.</b> Must-haves <span class="hint">— the things you'd book before anything else</span></h2>
+  <div id="exps"></div>
+</div>
+
+<div class="step" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+  <button class="go" id="build">Build my itinerary</button>
+  <button class="ghost" id="cmp">Show my sheet alongside</button>
+  <span id="count" style="font-size:12.5px;color:var(--muted)"></span>
+</div>
+
+<div id="out"></div>
+
+<p class="legend">
+  <span><b style="color:var(--anchor)">ANCHOR</b> you chose it</span>
+  <span><b style="color:#92400E">FIXED</b> real show time — the day bends to it</span>
+  <span><b style="color:var(--meal)">MEAL</b></span>
+  <span style="color:#A9A091">photos &amp; descriptions: Wikipedia (CC)</span>
+</p>
+
+<script>
+const ENRICH = {"supertree": {"title": "Gardens by the Bay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/OCBC_Skyway%2C_Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20140809.jpg/500px-OCBC_Skyway%2C_Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20140809.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang.", "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay", "photo_src": "commons", "pdesc": "A 101-hectare waterfront park featuring massive solar-powered Supertrees and futuristic plant conservatories. Visitors gather nightly at Supertree Grove for the free Garden Rhapsody musical light show.", "ptip": "Bring a sarong or small towel to sit on during the Garden Rhapsody light show, as seating on concrete barriers quickly fills up.", "pmatch": "Gardens by the Bay", "photo_file": "File:OCBC Skyway, Supertree Grove, Gardens by the Bay, Singapore - 20120617.jpg"}, "flower-dome": {"title": "Gardens by the Bay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Singapore_Flower-Dome-and-Cloud-Forest-in-The-Gardens-01.jpg/500px-Singapore_Flower-Dome-and-Cloud-Forest-in-The-Gardens-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang.", "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay", "photo_src": "commons", "pdesc": "The world's largest glass greenhouse conservatory at Gardens by the Bay. It features rotating floral displays and Mediterranean climate plants under a massive climate-controlled dome.", "pmatch": "Flower Dome", "photo_file": "File:Flower Dome (I).jpg"}, "cloud-forest": {"title": "Gardens by the Bay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cloud_Forest%2C_Gardens_by_the_Bay%2C_Singapore.jpg/500px-Cloud_Forest%2C_Gardens_by_the_Bay%2C_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang.", "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay", "photo_src": "commons", "pdesc": "A cooled glass greenhouse conservatory located within Gardens by the Bay. It showcases tropical high-altitude flora surrounding a mist-covered mountain structure.", "pmatch": "Cloud Forest", "photo_file": "File:Cloud Forest, Gardens by the Bay, Singapore.jpg"}, "garden-rhapsody": {"title": "Gardens by the Bay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Supertree_Grove%2C_Singapore%2C_augusti_2023_04.jpg/500px-Supertree_Grove%2C_Singapore%2C_augusti_2023_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang.", "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay", "photo_src": "commons", "pdesc": "A 101-hectare waterfront park featuring massive solar-powered Supertrees and futuristic plant conservatories. Visitors gather nightly at Supertree Grove for the free Garden Rhapsody musical light show.", "ptip": "Bring a sarong or small towel to sit on during the Garden Rhapsody light show, as seating on concrete barriers quickly fills up.", "pmatch": "Gardens by the Bay", "photo_file": "File:Evening light show in Supertree Grove of Gardens by the Bay in Singapore.jpg"}, "mbs-skypark": {"title": "Marina Bay Sands", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Singapore_%28SG%29%2C_View_from_Marina_Bay_Sands%2C_ArtScience_Museum_--_2019_--_4714.jpg/500px-Singapore_%28SG%29%2C_View_from_Marina_Bay_Sands%2C_ArtScience_Museum_--_2019_--_4714.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Marina Bay Sands is an integrated resort fronting Marina Bay in Singapore and a landmark of the city. At its opening in 2010, it was deemed the world's most expensive standalone casino property at S$8 billion (US$6.88 billion).", "url": "https://en.wikipedia.org/wiki/Marina_Bay_Sands", "photo_src": "commons", "pdesc": "An iconic waterfront complex stretching along Marina Bay, featuring hotels, observation decks, and public show plazas. It hosts Spectra, Singapore's largest light and water show.", "pmatch": "Marina Bay Sands", "photo_file": "File:Infinity Pool at Marina Bay Sands SkyPark Singapore Ank Kumar Infosys Limited 03.jpg"}, "shoppes-mbs": {"title": "Marina Bay Sands", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Interior_of_The_Shoppes_at_Marina_Bay_Sands%2C_Singapore.jpg/500px-Interior_of_The_Shoppes_at_Marina_Bay_Sands%2C_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Marina Bay Sands is an integrated resort fronting Marina Bay in Singapore and a landmark of the city. At its opening in 2010, it was deemed the world's most expensive standalone casino property at S$8 billion (US$6.88 billion).", "url": "https://en.wikipedia.org/wiki/Marina_Bay_Sands", "photo_src": "commons", "pdesc": "An iconic waterfront complex stretching along Marina Bay, featuring hotels, observation decks, and public show plazas. It hosts Spectra, Singapore's largest light and water show.", "pmatch": "Marina Bay Sands"}, "spectra": {"title": "Marina Bay Sands", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Laser_light_show_at_the_Marina_Bay_Sands_%288584152585%29.jpg/500px-Laser_light_show_at_the_Marina_Bay_Sands_%288584152585%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Marina Bay Sands is an integrated resort fronting Marina Bay in Singapore and a landmark of the city. At its opening in 2010, it was deemed the world's most expensive standalone casino property at S$8 billion (US$6.88 billion).", "url": "https://en.wikipedia.org/wiki/Marina_Bay_Sands", "photo_src": "commons", "pdesc": "An iconic waterfront complex stretching along Marina Bay, featuring hotels, observation decks, and public show plazas. It hosts Spectra, Singapore's largest light and water show.", "pmatch": "Marina Bay Sands", "photo_file": "File:Marina Bay Sands and the Spectra Light & Water Show.jpg"}, "merlion": {"title": "Merlion", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Singapore_Skyline_2019-10.jpg/330px-Singapore_Skyline_2019-10.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Merlion is the official mascot of Singapore. It is depicted as a mythical creature with the head of a lion and the body of a fish.", "url": "https://en.wikipedia.org/wiki/Merlion", "pdesc": "A famous waterfront landmark facing Marina Bay in central Singapore. Features the iconic half-lion, half-fish Merlion statue spouting water into the bay.", "pmatch": "Merlion Park"}, "helix": {"title": "Helix Bridge", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Double-Helix-Bridge.jpg/330px-Double-Helix-Bridge.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Helix Bridge, officially The Helix, and previously known as the Double Helix Bridge, is a pedestrian bridge linking Marina Centre with Marina South in the Marina Bay area in Singapore. It was officially opened on 24 April 2010; however, only half was opened due to ongoing construction at the Marina Bay Sands.", "url": "https://en.wikipedia.org/wiki/Helix_Bridge", "pdesc": "The world's first curved double helix bridge, serving as a pedestrian bridge connecting Singapore's Central Business District to the Bayfront district.", "pmatch": "Helix Bridge"}, "artscience": {"title": "ArtScience Museum", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg/330px-ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The ArtScience Museum is a museum within the integrated resort of Marina Bay Sands in the Downtown Core of the Central Area in Singapore. Opened on 17 February 2011 by Singapore's prime minister, Lee Hsien Loong, it features exhibitions that blend art, science, culture and technology.", "url": "https://en.wikipedia.org/wiki/ArtScience_Museum"}, "flyer": {"title": "Singapore Flyer", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Singapore_Flyer_20250903.jpg/330px-Singapore_Flyer_20250903.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Singapore Flyer is an observation wheel at the Downtown Core district of Singapore. Officially opened on 15 April 2008, it has 28 air-conditioned capsules, each able to accommodate 28 passengers, and incorporates a three-story terminal building.", "url": "https://en.wikipedia.org/wiki/Singapore_Flyer", "pdesc": "A massive giant observation wheel providing expansive views across Marina Bay and the Singapore skyline.", "pmatch": "Singapore Flyer"}, "capitaspring": {"title": "CapitaSpring", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/CapitaSpring1.jpg/330px-CapitaSpring1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "CapitaSpring is a skyscraper in Downtown Core, Singapore. The building was designed by architectural firm BIG and architect Carlo Ratti.", "url": "https://en.wikipedia.org/wiki/CapitaSpring"}, "lau-pa-sat": {"title": "Lau Pa Sat", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Lau_Pa_Sat_Singapore_2.jpg/330px-Lau_Pa_Sat_Singapore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Lau Pa Sat, also known as Telok Ayer Market, is a historic building located within the Downtown Core in the Central Area of Singapore. It was first built in 1824 as a fish market on the waterfront serving the people of early colonial Singapore and rebuilt in 1838.", "url": "https://en.wikipedia.org/wiki/Lau_Pa_Sat", "pmatch": "Lau Pa Sat"}, "satay-bay": {"title": "Gardens by the Bay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Satay_by_the_Bay_%2875490%29.jpg/500px-Satay_by_the_Bay_%2875490%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Gardens by the Bay (GBTB) is an urban park spanning 105 hectares in the Central Region of Singapore, adjacent to the Marina Reservoir. The park consists of three waterfront gardens: Bay South Garden in Marina South, Bay East Garden with the Founders' Memorial in Marina East, and Bay Central Garden in the Downtown Core and Kallang.", "url": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay", "photo_src": "commons"}, "buddha-tooth": {"title": "Buddha Tooth Relic Temple and Museum", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/BTRTM_as_seen_from_Maxwell_MRT_entrance_%282025%29_-_img_05.jpg/330px-BTRTM_as_seen_from_Maxwell_MRT_entrance_%282025%29_-_img_05.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Buddha Tooth Relic Temple and Museum is a Buddhist temple and museum complex located in the Chinatown district of Singapore. The temple's monastics and devotees officially practice Chinese Buddhism.", "url": "https://en.wikipedia.org/wiki/Buddha_Tooth_Relic_Temple_and_Museum", "pdesc": "A prominent Buddhist temple and heritage museum complex in central Chinatown. Built in traditional Tang Dynasty architectural style to house a sacred Buddhist relic.", "ptip": "If you want to actually go inside, plan to visit before the morning food tour starts and bring clothing or a scarf to cover your shoulders and knees.", "pmatch": "Buddha Tooth Relic Temple"}, "sri-mariamman": {"title": "Sri Mariamman Temple, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Gopuram_-_Sri_Mariamman_Temple_Singapore_%282023%29_-_img_01.jpg/330px-Gopuram_-_Sri_Mariamman_Temple_Singapore_%282023%29_-_img_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Sri Mariamman Temple is Singapore's first and oldest Hindu temple. It is an agamic temple, built in the Dravidian style.", "url": "https://en.wikipedia.org/wiki/Sri_Mariamman_Temple%2C_Singapore", "pdesc": "Singapore's oldest Hindu temple, located in Chinatown. It is famous for its intricate, ornate entrance tower (Gopuram).", "ptip": "If you want to enter the temple interior, visit before the food tour begins and ensure shoulders and knees are properly covered.", "pmatch": "Sri Mariamman Temple"}, "chinatown-st": {"title": "Chinatown, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Aerial_perspective_of_Singapore%27s_Chinatown.jpg/330px-Aerial_perspective_of_Singapore%27s_Chinatown.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Chinatown is a subzone and ethnic enclave located within the Outram district in the Central Area of Singapore.", "url": "https://en.wikipedia.org/wiki/Chinatown%2C_Singapore", "pdesc": "A historic neighborhood showcasing Chinese heritage, street food, temples, and bustling markets. It comes especially alive during major cultural festivities.", "pmatch": "Chinatown"}, "maxwell": {"title": "Maxwell Food Centre", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Maxwell_Food_Centre.jpg/330px-Maxwell_Food_Centre.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Maxwell Food Centre is a hawker centre located in Tanjong Pagar, at the junction of Maxwell Road and South Bridge Road. The hawker centre is part of the Downtown Core planning area.", "url": "https://en.wikipedia.org/wiki/Maxwell_Food_Centre", "pmatch": "Maxwell Food Centre"}, "ya-kun": {"title": "Ya Kun Kaya Toast", "photo": "https://upload.wikimedia.org/wikipedia/en/5/5f/YaKunLogo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", "desc": "Ya Kun Kaya Toast, often colloquially known just as Ya Kun, is a Singaporean chain of mass-market, retro-ambience cafés selling toast products, soft-boiled eggs and coffee. Founded by Loi Ah Koon in 1944, Ya Kun remained a small family-run stall for decades, but has expanded rapidly since Loi's youngest son headed the business in 1999.", "url": "https://en.wikipedia.org/wiki/Ya_Kun_Kaya_Toast", "pmatch": "Ya Kun Kaya Toast"}, "sultan-mosque": {"title": "Sultan Mosque", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg/330px-Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Sultan Mosque is a historic congregational mosque located in the Kampong Glam district of Rochor, Singapore. First built in 1826 and later rebuilt into its current form in 1932, the Sultan Mosque is one of the national monuments of Singapore and is considered to be the most well-known mosque in the country.", "url": "https://en.wikipedia.org/wiki/Sultan_Mosque", "pdesc": "A landmark mosque in Singapore featuring massive golden domes and striking architecture. One visitor described it as being reminiscent of the palace in Aladdin.", "pmatch": "Sultan Mosque"}, "haji-lane": {"title": "Kampong Glam", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Haji_Lane_Walk.jpg/500px-Haji_Lane_Walk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Kampong Glam is a neighbourhood and ethnic enclave in Singapore. It is located north of the Singapore River, in the planning area of Rochor, known as the Malay-Muslim quarter.", "url": "https://en.wikipedia.org/wiki/Kampong_Glam", "photo_src": "commons"}, "arab-street": {"title": "Kampong Glam", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/2016_Singapur%2C_Kampong_Glam%2C_Skrzy%C5%BCowanie_ulic-_Arab_Street_i_North_Bridge_Road.jpg/500px-2016_Singapur%2C_Kampong_Glam%2C_Skrzy%C5%BCowanie_ulic-_Arab_Street_i_North_Bridge_Road.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Kampong Glam is a neighbourhood and ethnic enclave in Singapore. It is located north of the Singapore River, in the planning area of Rochor, known as the Malay-Muslim quarter.", "url": "https://en.wikipedia.org/wiki/Kampong_Glam", "photo_src": "commons", "pdesc": "Singapore's historic Malay and Arab precinct, filled with boutique shophouses, fabric stores, and quiet cafes. It is anchored by the grand dome of Sultan Mosque.", "pmatch": "Kampong Glam"}, "golden-mile": {"title": "Golden Mile Complex", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Golden_Mile_Complex_4%2C_Aug_07.jpg/330px-Golden_Mile_Complex_4%2C_Aug_07.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Golden Mile, formerly Golden Mile Complex, is a high-rise commercial and residential building on Beach Road in Kallang, Singapore. Within walking distance to Nicoll Highway MRT station, the building was formerly known as Woh Hup Complex.", "url": "https://en.wikipedia.org/wiki/The_Golden_Mile%2C_Singapore"}, "national-gallery": {"title": "National Gallery Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Interior_of_the_National_Gallery_Singapore.jpg/330px-Interior_of_the_National_Gallery_Singapore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The National Gallery Singapore is a public art museum and national museum located in the Civic District of Singapore. It houses a collection of Singaporean and Southeast Asian art spanning the 19th century to the present, with more than 9,000 artworks.", "url": "https://en.wikipedia.org/wiki/National_Gallery_Singapore", "pdesc": "Singapore's premier visual arts museum displaying Singaporean and Southeast Asian modern art across galleries including the DBS Singapore Gallery and Wu Guanzhong Gallery. Standard admission includes guided building and gallery highlight tours.", "ptip": "Verification is required at any Visitor Services Counter to claim concession rates ($5 off for children aged 7–12, seniors 60+, and overseas students/teachers).", "pmatch": "National Gallery Singapore"}, "acm": {"title": "Asian Civilisations Museum", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Empress_Place_Building_2023-03-22.jpg/330px-Empress_Place_Building_2023-03-22.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Asian Civilisations Museum (ACM) is an institution which forms a part of the four museums in Singapore, the other three being the Peranakan Museum, the National Museum of Singapore and the Singapore Art Museum.", "url": "https://en.wikipedia.org/wiki/Asian_Civilisations_Museum"}, "national-museum": {"title": "National Museum of Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/The_Glass_Rotunda%2C_National_Museum_of_Singapore_%28135617%29.jpg/500px-The_Glass_Rotunda%2C_National_Museum_of_Singapore_%28135617%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The National Museum of Singapore is a public museum dedicated to Singaporean art, culture and history. Located within the country's Civic District at the Downtown Core area, it is the oldest museum in the country, with its history dating back to when it was first established in 1849, starting out as a section of a library at the Singapore Institution as the Raffles Library and Museum.", "url": "https://en.wikipedia.org/wiki/National_Museum_of_Singapore", "photo_src": "commons", "pdesc": "Singapore's oldest cultural museum situated in the heart of the city. Showcases the nation's history and heritage through multimedia and artifact galleries inside a grand historic building.", "pmatch": "National Museum of Singapore"}, "chijmes": {"title": "CHIJMES", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CHIJMES_3%2C_Jan_06.JPG/330px-CHIJMES_3%2C_Jan_06.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "CHIJMES is a historic building complex in Singapore, which began life as a Catholic convent known as the Convent of the Holy Infant Jesus (CHIJ). The complex is located at Victoria Street in the Downtown Core, within the Central Area, Singapore's central business district.", "url": "https://en.wikipedia.org/wiki/CHIJMES"}, "st-andrews": {"title": "Victoria Theatre and Concert Hall", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Victoria_Theatre_and_Concert_Hall_Singapore.jpg/500px-Victoria_Theatre_and_Concert_Hall_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Victoria Theatre and Concert Hall is a performing arts centre in the Central Area of Singapore, situated along Empress Place. It is a complex of two buildings and a clock tower joined together by a common corridor; the oldest part of the building was first built in 1862, and the complex was completed in 1909.", "url": "https://en.wikipedia.org/wiki/Victoria_Theatre_and_Concert_Hall", "photo_src": "commons"}, "victoria-th": {"title": "Victoria Theatre and Concert Hall", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Teatro_Victoria%2C_Marina_Bay%2C_Singapur%2C_2023-08-16%2C_DD_74-76_HDR.jpg/500px-Teatro_Victoria%2C_Marina_Bay%2C_Singapur%2C_2023-08-16%2C_DD_74-76_HDR.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Victoria Theatre and Concert Hall is a performing arts centre in the Central Area of Singapore, situated along Empress Place. It is a complex of two buildings and a clock tower joined together by a common corridor; the oldest part of the building was first built in 1862, and the complex was completed in 1909.", "url": "https://en.wikipedia.org/wiki/Victoria_Theatre_and_Concert_Hall", "photo_src": "commons"}, "raffles-bar": {"title": "Raffles Hotel", "photo": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/79/Raffles_Singapore_logo.svg/330px-Raffles_Singapore_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Raffles Hotel is a historic luxury hotel at 1 Beach Road, in Singapore. It was established by Armenian hoteliers, the Sarkies Brothers, in 1887.", "url": "https://en.wikipedia.org/wiki/Raffles_Hotel", "pdesc": "Singapore's most famous colonial-era hotel, renowned for its heritage architecture and history.", "pmatch": "Raffles Hotel"}, "fort-canning": {"title": "Fort Canning Hill", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Fort_Canning_Park_09-11-2023%281%29.jpg/330px-Fort_Canning_Park_09-11-2023%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Fort Canning Hill, or simply known as Fort Canning, is a prominent hill, about 48 metres (157 ft) high, in the southeast portion of Singapore, within the Museum planning area of the Central Area that borders Singapore's central business district.", "url": "https://en.wikipedia.org/wiki/Fort_Canning_Hill", "pdesc": "A historic hilltop park sitting just behind Singapore's central business district. Offers lush gardens, walking trails, and remnants of World War II military installations.", "pmatch": "Fort Canning Park"}, "clarke-quay": {"title": "Clarke Quay", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/1_clarke_quay_singapore_night_2014.jpg/330px-1_clarke_quay_singapore_night_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Clarke Quay is a historical riverside quay in Singapore, located within the Singapore River Planning Area. The quay is situated upstream from the mouth of the Singapore River and Boat Quay.", "url": "https://en.wikipedia.org/wiki/Clarke_Quay", "pdesc": "The historic waterway running through central Singapore that defined its growth as a trading port. Its quays and banks connect historic heritage landmarks to the modern bay area.", "pmatch": "Singapore River"}, "little-india": {"title": "Little India, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Little_India_%284048444495%29.jpg/330px-Little_India_%284048444495%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Little India is an ethnic enclave in Singapore located east of the Singapore River, across from Chinatown, and north of Kampong Glam. Little India is commonly known as Tekka among the Indian Singaporean community.", "url": "https://en.wikipedia.org/wiki/Little_India%2C_Singapore", "pdesc": "A vibrant ethnic district home to Singapore's Indian community. Visitors can explore authentic temples, bustling shops, and traditional eateries.", "pmatch": "Little India"}, "veeramakaliamman": {"title": "Sri Veeramakaliamman Temple", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Sri_Veerama_Kaliamman_Temple%2C_Sep_06.JPG/330px-Sri_Veerama_Kaliamman_Temple%2C_Sep_06.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Sri Veeramakaliamman Temple, also known earlier as Soonambu Kambam Kovil, is a Hindu temple located in the middle of Little India in the southern part of Singapore. The temple started as a shrine dedicated to the Hindu goddesses Kali and Parvati in 1855 before a temple was built by Bengali labourers in 1881.", "url": "https://en.wikipedia.org/wiki/Sri_Veeramakaliamman_Temple", "pdesc": "Singapore's oldest Hindu temple, located in Chinatown. It is famous for its intricate, ornate entrance tower (Gopuram).", "ptip": "If you want to enter the temple interior, visit before the food tour begins and ensure shoulders and knees are properly covered.", "pmatch": "Sri Mariamman Temple"}, "bugis": {"title": "Bugis Street", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Singapore-Bugis_Street.jpg/500px-Singapore-Bugis_Street.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Bugis Street, often referred to by foreigners as Boogie Street, is a street in the area of Bugis, but now located within the Bugis Junction shopping mall. Bugis Street was renowned internationally from the 1950s to the 1980s for its nightly gathering of transvestites and transsexuals, a phenomenon that made it one of Singapore's most notable attractions for foreign visitors at the time.", "url": "https://en.wikipedia.org/wiki/Bugis_Street", "photo_src": "commons"}, "albert-ctr": {"title": "Bugis, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Albert_Centre_Market_and_Food_Centre%2C_interior.jpg/500px-Albert_Centre_Market_and_Food_Centre%2C_interior.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Bugis Street, often referred to by foreigners as Boogie Street, is a street in the area of Bugis, but now located within the Bugis Junction shopping mall. Bugis Street was renowned internationally from the 1950s to the 1980s for its nightly gathering of transvestites and transsexuals, a phenomenon that made it one of Singapore's most notable attractions for foreign visitors at the time.", "url": "https://en.wikipedia.org/wiki/Bugis_Street", "photo_src": "commons"}, "ion": {"title": "ION Orchard", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/ION_Orchard%2C_Singapur%2C_2023-08-18%2C_DD_02.jpg/500px-ION_Orchard%2C_Singapur%2C_2023-08-18%2C_DD_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "ION Orchard, formerly known as the Orchard Turn Development or Orchard Turn Site, is a shopping mall in Singapore, next to Orchard MRT station. It is the retail component of an integrated retail and residential development by Orchard Turn Developments Pte Ltd, a joint venture between CapitaLand and Sun Hung Kai Properties.", "url": "https://en.wikipedia.org/wiki/ION_Orchard", "photo_src": "commons"}, "takashimaya": {"title": "Ngee Ann City", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Ngee_Ann_City%2C_2009.jpg/330px-Ngee_Ann_City%2C_2009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Ngee Ann City is a shopping and commercial centre located on Orchard Road, Singapore. The S$520 million building was officially opened on 21 September 1993 by then-Prime Minister Goh Chok Tong.", "url": "https://en.wikipedia.org/wiki/Ngee_Ann_City"}, "313": {"title": "Orchard Road", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Singapore_Power_Building_4%2C_Aug_07.JPG/500px-Singapore_Power_Building_4%2C_Aug_07.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Orchard Road, often known colloquially as simply Orchard, is a major 2.5 km (1.6 mi)-long road in the Central Area of Singapore. A famous tourist attraction, it is an upscale shopping area, with numerous department stores, shopping malls, restaurants, and coffeehouses located in its vicinity.", "url": "https://en.wikipedia.org/wiki/Orchard_Road", "photo_src": "commons"}, "emerald-hill": {"title": "Emerald Hill, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Shophouses_along_Emerald_Hill.jpg/330px-Shophouses_along_Emerald_Hill.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Emerald Hill is a neighbourhood and a conservation area located in the planning areas of Newton and Orchard in Singapore. Former home to many members of the city-state's wealthy Peranakan community, it is located near Orchard Road.", "url": "https://en.wikipedia.org/wiki/Emerald_Hill%2C_Singapore"}, "food-opera": {"title": "ION Orchard", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Asian_Food_Mall%2C_Lucky_Plaza%2C_Singapore_-_20060923.jpg/500px-Asian_Food_Mall%2C_Lucky_Plaza%2C_Singapore_-_20060923.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "ION Orchard, formerly known as the Orchard Turn Development or Orchard Turn Site, is a shopping mall in Singapore, next to Orchard MRT station. It is the retail component of an integrated retail and residential development by Orchard Turn Developments Pte Ltd, a joint venture between CapitaLand and Sun Hung Kai Properties.", "url": "https://en.wikipedia.org/wiki/ION_Orchard", "photo_src": "commons"}, "universal": {"title": "Universal Studios Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a4/Universal_Studios_Singapore_logo.png/330px-Universal_Studios_Singapore_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Universal Studios Singapore is a theme park located within the Resorts World Sentosa integrated resort on Sentosa in Singapore. It features 24 rides, shows, and attractions in seven themed areas.", "url": "https://en.wikipedia.org/wiki/Universal_Studios_Singapore", "pdesc": "South Asia’s only Universal Studios theme park, featuring rides and attractions across themed zones like Hollywood, Sci-Fi City, and Ancient Egypt. It is a major destination for families and movie fans.", "pmatch": "Universal Studios Singapore"}, "oceanarium": {"title": "S.E.A. Aquarium", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/SEA_aquarium_Singapore.jpg/330px-SEA_aquarium_Singapore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Singapore Oceanarium, formerly S.E.A. Aquarium, is an oceanarium as one of the two primary attractions of the Marine Life Park, which is a part of Resorts World Sentosa, located on Sentosa, situated in southern Singapore.", "url": "https://en.wikipedia.org/wiki/Singapore_Oceanarium"}, "adventure-cove": {"title": "Resorts World Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Adventure_Cove_Waterpark_from_above_-_Sentosa_-_August_2023.jpg/500px-Adventure_Cove_Waterpark_from_above_-_Sentosa_-_August_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Resorts World Sentosa is an integrated resort on the island of Sentosa, which is located off the southern coast of Singapore. The key attractions within RWS include one of Singapore's two casinos, Universal Studios Singapore theme park the Adventure Cove Waterpark, as well as the Singapore Oceanarium, which is the world's second largest oceanarium.", "url": "https://en.wikipedia.org/wiki/Resorts_World_Sentosa", "photo_src": "commons", "pdesc": "An aquatic theme park located on Sentosa Island. Features high-speed waterslides, wave pools, lazy tubing rivers, and reef snorkeling experiences.", "pmatch": "Adventure Cove Waterpark", "photo_file": "File:Adventure Cove Waterpark from above - Sentosa - August 2023.jpg"}, "siloso-beach": {"title": "Siloso Beach", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Siloso_Beach%2C_Sentosa.JPG/500px-Siloso_Beach%2C_Sentosa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa", "photo_src": "commons", "pdesc": "A coastal stretch on Sentosa Island known for sunbathing, beach sports, and relaxing by the sea.", "pmatch": "Siloso Beach", "photo_file": "File:Siloso Beach, Sentosa, Aug 06.JPG"}, "fort-siloso": {"title": "Fort Siloso", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Fort_Siloso_entrance.jpg/330px-Fort_Siloso_entrance.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Fort Siloso is a decommissioned coastal artillery battery in Sentosa, Singapore. It is one of 12 such batteries which made up \"Fortress Singapore\" at the start of World War II, and saw action during the Battle of Singapore.", "url": "https://en.wikipedia.org/wiki/Fort_Siloso"}, "luge": {"title": "Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Sentosa_Luge%2C_Sentosa%2C_Aug_06.JPG/500px-Sentosa_Luge%2C_Sentosa%2C_Aug_06.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa", "photo_src": "commons", "pdesc": "Singapore's premier offshore resort destination south of the main island. Offers sandy beaches, extreme sports facilities, theme parks, and entertainment complexes.", "ptip": "You can get to Sentosa Island either via cable car or by taxi/bus.", "pmatch": "Sentosa Island", "photo_file": "File:Luge ride at Sentosa Luge and Skyride, Singapore - 20140213.jpg"}, "cable-car": {"title": "Singapore Cable Car", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Singapore_cable_car_Mount_Faber_1.jpg/500px-Singapore_cable_car_Mount_Faber_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Cable Car is a gondola lift in Singapore, providing an aerial link from Mount Faber on Singapore Island to the resort island of Sentosa across the Keppel Harbour. Opened on 15 February 1974, it was the second aerial ropeway system in the world to span a harbour, after Port Vell Aerial Tramway in Barcelona, which opened already in 1931.", "url": "https://en.wikipedia.org/wiki/Singapore_Cable_Car", "photo_src": "commons", "pdesc": "Singapore's premier offshore resort destination south of the main island. Offers sandy beaches, extreme sports facilities, theme parks, and entertainment complexes.", "ptip": "You can get to Sentosa Island either via cable car or by taxi/bus.", "pmatch": "Sentosa Island"}, "wings-of-time": {"title": "Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Wings_of_Time_Fireworks_Symphony.jpg/500px-Wings_of_Time_Fireworks_Symphony.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa", "photo_src": "commons", "pdesc": "Singapore's premier offshore resort destination south of the main island. Offers sandy beaches, extreme sports facilities, theme parks, and entertainment complexes.", "ptip": "You can get to Sentosa Island either via cable car or by taxi/bus.", "pmatch": "Sentosa Island"}, "palawan": {"title": "Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Palawan_Beach%2C_Sentosa_%28184817%29.jpg/500px-Palawan_Beach%2C_Sentosa_%28184817%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa", "photo_src": "commons", "pdesc": "Singapore's premier offshore resort destination south of the main island. Offers sandy beaches, extreme sports facilities, theme parks, and entertainment complexes.", "ptip": "You can get to Sentosa Island either via cable car or by taxi/bus.", "pmatch": "Sentosa Island"}, "madame-tussauds": {"title": "Madame Tussauds Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Madame_Tussauds_Singapore_facade_12.29.15.JPG/330px-Madame_Tussauds_Singapore_facade_12.29.15.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Madame Tussauds Singapore is a wax museum and tourist attraction at the Imbiah Lookout of Sentosa Island in Singapore. It officially opened on 25 October 2014 as the seventh Asian branch of the Madame Tussauds chain of wax attractions worldwide.", "url": "https://en.wikipedia.org/wiki/Madame_Tussauds_Singapore"}, "sensoryscape": {"title": "Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Sentosa_Sensoryscape_2026.jpg/500px-Sentosa_Sensoryscape_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa", "photo_src": "commons", "pdesc": "Singapore's premier offshore resort destination south of the main island. Offers sandy beaches, extreme sports facilities, theme parks, and entertainment complexes.", "ptip": "You can get to Sentosa Island either via cable car or by taxi/bus.", "pmatch": "Sentosa Island"}, "dolphin": {"title": "Resorts World Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/02November2006.pdf/page1-500px-02November2006.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Resorts World Sentosa is an integrated resort on the island of Sentosa, which is located off the southern coast of Singapore. The key attractions within RWS include one of Singapore's two casinos, Universal Studios Singapore theme park the Adventure Cove Waterpark, as well as the Singapore Oceanarium, which is the world's second largest oceanarium.", "url": "https://en.wikipedia.org/wiki/Resorts_World_Sentosa", "photo_src": "commons"}, "malaysian-food-st": {"title": "Resorts World Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Singapore_-_A_History_of_Its_Trams_Trolleybuses_%26_Buses_-_Volume_Two%2C_1970s_to_1990s.pdf/page1-500px-Singapore_-_A_History_of_Its_Trams_Trolleybuses_%26_Buses_-_Volume_Two%2C_1970s_to_1990s.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Resorts World Sentosa is an integrated resort on the island of Sentosa, which is located off the southern coast of Singapore. The key attractions within RWS include one of Singapore's two casinos, Universal Studios Singapore theme park the Adventure Cove Waterpark, as well as the Singapore Oceanarium, which is the world's second largest oceanarium.", "url": "https://en.wikipedia.org/wiki/Resorts_World_Sentosa", "photo_src": "commons"}, "night-safari": {"title": "Night Safari, Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Entrance_of_Night_Safari%2C_Singapore%2C_2012.jpg/330px-Entrance_of_Night_Safari%2C_Singapore%2C_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Night Safari is the world's first nocturnal zoo, located in Mandai, Singapore. One of the country's most popular tourist attractions, it is one of five Mandai Wildlife Reserve parks, including Singapore Zoo, Bird Paradise, River Wonders, and Rainforest Wild ASIA.", "url": "https://en.wikipedia.org/wiki/Night_Safari%2C_Singapore", "pdesc": "A unique nocturnal wildlife park housing over 2,500 animals across 130 species. It allows visitors to explore naturalistic habitats under the cover of night.", "pmatch": "Night Safari"}, "zoo": {"title": "Singapore Zoo", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/White_tiger_at_Singapore_Zoo%2C_20240206_0831_6134.jpg/500px-White_tiger_at_Singapore_Zoo%2C_20240206_0831_6134.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Zoo, formerly known as the Singapore Zoological Gardens or Mandai Zoo, is a 28 hectares zoo located on the margins of Upper Seletar Reservoir within Singapore's heavily forested central catchment area. It is operated by the Mandai Wildlife Group, which also manages the neighbouring Night Safari, River Wonders, Bird Paradise as well as Rainforest Wild.", "url": "https://en.wikipedia.org/wiki/Singapore_Zoo", "photo_src": "commons", "pdesc": "A world-renowned zoological park home to 300 animal species, featuring the world's first free-ranging orangutan habitat. The complex includes a bird park, river safari area, and night safari options.", "ptip": "Exploring the vast zoo grounds typically takes more than 5 to 6 hours.", "pmatch": "Singapore Zoo", "photo_file": "File:Hello, Human... (SINGAPORE ZOO-CHIMPANZEE-ANIMALS-GREETING) VI (767256229).jpg"}, "ulu-ulu": {"title": "Singapore Zoo", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Lesehan_Blok_M_Jakarta.jpg/500px-Lesehan_Blok_M_Jakarta.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Zoo, formerly known as the Singapore Zoological Gardens or Mandai Zoo, is a 28 hectares zoo located on the margins of Upper Seletar Reservoir within Singapore's heavily forested central catchment area. It is operated by the Mandai Wildlife Group, which also manages the neighbouring Night Safari, River Wonders, Bird Paradise as well as Rainforest Wild.", "url": "https://en.wikipedia.org/wiki/Singapore_Zoo", "photo_src": "commons"}, "botanic": {"title": "Singapore Botanic Gardens", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Branches_of_a_Ficus_kurzii_reflecting_in_the_water_at_Singapore_Botanic_Gardens.jpg/500px-Branches_of_a_Ficus_kurzii_reflecting_in_the_water_at_Singapore_Botanic_Gardens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Botanic Gardens is a tropical garden located at the fringe of the Orchard Road shopping district in Singapore. It is one of three gardens, and the only tropical garden, to be honoured as a UNESCO World Heritage Site.", "url": "https://en.wikipedia.org/wiki/Singapore_Botanic_Gardens", "photo_src": "commons", "pdesc": "Singapore's sprawling UNESCO World Heritage garden located near the central district. Highlights include tropical foliage gardens and a short walk through ancient rainforest trees.", "pmatch": "Singapore Botanic Gardens", "photo_file": "File:Bandstand, Singapore Botanic Gardens - 20060805.jpg"}, "orchid": {"title": "National Orchid Garden", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Entrance_National_Orchid_Garden_Singapore_Feb23_D72_25450.jpg/330px-Entrance_National_Orchid_Garden_Singapore_Feb23_D72_25450.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The National Orchid Garden, located within the Singapore Botanic Gardens, was opened on 20 October 1995 by Senior Minister Lee Kuan Yew.", "url": "https://en.wikipedia.org/wiki/National_Orchid_Garden", "pdesc": "A paid admission garden section within the Singapore Botanic Gardens showcasing thousands of orchid species.", "pmatch": "National Orchid Garden"}, "casa-verde": {"title": "Singapore Botanic Gardens", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Fountain_near_the_Visitor_Centre%2C_Singapore_Botanic_Gardens_-_20081227-01.jpg/500px-Fountain_near_the_Visitor_Centre%2C_Singapore_Botanic_Gardens_-_20081227-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Botanic Gardens is a tropical garden located at the fringe of the Orchard Road shopping district in Singapore. It is one of three gardens, and the only tropical garden, to be honoured as a UNESCO World Heritage Site.", "url": "https://en.wikipedia.org/wiki/Singapore_Botanic_Gardens", "photo_src": "commons", "pdesc": "Singapore's sprawling UNESCO World Heritage garden located near the central district. Highlights include tropical foliage gardens and a short walk through ancient rainforest trees.", "pmatch": "Singapore Botanic Gardens"}, "jurong-lake": {"title": "Jurong Lake Gardens", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Chinese_Garden.JPG/330px-Chinese_Garden.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Jurong Lake Gardens is the name used to refer to the three interconnected gardens located in and around Jurong Lake in western Singapore, these being the Chinese, Japanese, and Lakeside gardens.", "url": "https://en.wikipedia.org/wiki/Jurong_Lake_Gardens"}, "jewel": {"title": "Jewel Changi Airport", "photo": "https://upload.wikimedia.org/wikipedia/en/7/76/Jewel_Changi_Airport_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", "desc": "Jewel Changi Airport is a nature-themed entertainment and retail complex surrounded by and linked to Terminals 1, 2, and 3 of Changi Airport in Singapore. Its centrepiece is the world's tallest indoor waterfall, the Rain Vortex, which is surrounded by a terraced forest setting.", "url": "https://en.wikipedia.org/wiki/Jewel_Changi_Airport", "pdesc": "A landmark destination at Singapore Changi Airport famous for its stunning indoor waterfall, gardens, and photo spots. It functions as a hub connecting terminal buildings and hosting guided tours and attractions.", "pmatch": "Jewel Changi Airport"}, "east-coast": {"title": "East Coast Park", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/%28SGP-Singapore%29_East_Coast_Park_Zone_B_2026-01-25.jpg/330px-%28SGP-Singapore%29_East_Coast_Park_Zone_B_2026-01-25.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "East Coast Park (ECP) is a beach and a park on the southeastern coast of Singapore. It stretches along the south of Marine Parade, Bedok, and Tampines.", "url": "https://en.wikipedia.org/wiki/East_Coast_Park"}, "ice-cream": {"title": "Museum of Ice Cream", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Ice-Cream_and_Drinks_Seller_%2853893711812%29.jpg/500px-Ice-Cream_and_Drinks_Seller_%2853893711812%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Museum of Ice Cream (MoIC) is an immersive or experiential museum brand, sometimes referred to as a selfie museum. It operates in several cities across the United States and also has a location in Singapore, which opened in August 2021.", "url": "https://en.wikipedia.org/wiki/Museum_of_Ice_Cream", "photo_file": "File:Ice-Cream and Drinks Seller (53893711812).jpg"}, "tiong-bahru": {"title": "Tiong Bahru", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Footpath_running_alongside_canal_between_Tiong_Bahru_Road_and_Boon_Tiong_Road.jpg/500px-Footpath_running_alongside_canal_between_Tiong_Bahru_Road_and_Boon_Tiong_Road.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "Tiong Bahru is a housing estate and subzone region located within Bukit Merah planning area, in the Central Region of Singapore. Tiong Bahru was constructed in the 1920s by the Singapore Improvement Trust, the predecessor to the Housing Development Board (HDB) and an entity of the British colonial authority providing mass public housing in Singapore and is the oldest housing estate in Singapore.", "url": "https://en.wikipedia.org/wiki/Tiong_Bahru", "photo_file": "File:Footpath running alongside canal between Tiong Bahru Road and Boon Tiong Road.jpg"}, "ann-siang": {"title": "Ann Siang Hill", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/2016_Singapur%2C_Chinatown%2C_Skrzy%C5%BCowanie_dw%C3%B3ch_ulic_Ann_Siang_Hill_i_Club_Street_%2801%29.jpg/330px-2016_Singapur%2C_Chinatown%2C_Skrzy%C5%BCowanie_dw%C3%B3ch_ulic_Ann_Siang_Hill_i_Club_Street_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Ann Siang Hill is a small hill, and the name of a one-way road located in Chinatown, Singapore. It was named after Chia Ann Siang, a wealthy businessman.", "url": "https://en.wikipedia.org/wiki/Ann_Siang_Hill"}, "joo-chiat": {"title": "Joo Chiat Road", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Joo_Chiat_Road%2C_Apr_06.JPG/330px-Joo_Chiat_Road%2C_Apr_06.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Joo Chiat Road is a road in the Katong. The surrounding residential area is a conservation area.", "url": "https://en.wikipedia.org/wiki/Joo_Chiat_Road"}, "thian-hock-keng": {"title": "Thian Hock Keng Temple", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Singapore_Tempel_Thian_Hock_Keng_1.jpg/330px-Singapore_Tempel_Thian_Hock_Keng_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Thian Hock Keng Temple, is a temple built for the worship of Mazu, a Chinese sea goddess, in Outram, Singapore.", "url": "https://en.wikipedia.org/wiki/Thian_Hock_Keng_Temple"}, "haw-par-villa": {"title": "Haw Par Villa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/A_walk_in_Haw_Par_Villa_Singapore_%282025%29_-_img_15.jpg/330px-A_walk_in_Haw_Par_Villa_Singapore_%282025%29_-_img_15.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Haw Par Villa, also known as the Tiger Balm Gardens, is a theme park located along Pasir Panjang Road, Queenstown, Singapore. The park contains over 1,000 statues and 150 giant dioramas depicting scenes from Chinese literature, folklore, legends, history, and statuary of key Chinese religions, Taoism, Buddhism and Confucianism.", "url": "https://en.wikipedia.org/wiki/Haw_Par_Villa"}, "fountain-wealth": {"title": "Fountain of Wealth", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Fountain_of_Wealth_%282025%29_Singapore_-_img_18.jpg/330px-Fountain_of_Wealth_%282025%29_Singapore_-_img_18.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "The Fountain of Wealth is listed by the Guinness Book of Records in 1998 as the largest fountain in the world. It is located in one of Singapore's largest shopping malls, Suntec City.", "url": "https://en.wikipedia.org/wiki/Fountain_of_Wealth"}, "sam": {"title": "National Museum of Singapore", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg/500px-ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The National Museum of Singapore is a public museum dedicated to Singaporean art, culture and history. Located within the country's Civic District at the Downtown Core area, it is the oldest museum in the country, with its history dating back to when it was first established in 1849, starting out as a section of a library at the Singapore Institution as the Raffles Library and Museum.", "url": "https://en.wikipedia.org/wiki/National_Museum_of_Singapore", "photo_src": "commons"}, "bukit-timah-stn": {"title": "Bukit Timah", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/%E5%9B%BD%E5%AE%B6%E5%88%9D%E7%BA%A7%E5%AD%A6%E9%99%A2.JPG/330px-%E5%9B%BD%E5%AE%B6%E5%88%9D%E7%BA%A7%E5%AD%A6%E9%99%A2.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Bukit Timah, often abbreviated as Bt Timah, is a planning area and residential estate located in the westernmost part of the Central Region of Singapore. Bukit Timah lies roughly 10 kilometres (6.2 mi) from the Central Business District, bordering the Central Water Catchment to the north, Bukit Panjang to the northwest, Queenstown to the south, Tanglin to the southeast, Clementi to the southwest, Novena to the east and Bukit Batok to the west.", "url": "https://en.wikipedia.org/wiki/Bukit_Timah"}, "jacob-ballas": {"title": "Singapore Botanic Gardens", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Jacob_Ballas_Centre_144918.jpg/500px-Jacob_Ballas_Centre_144918.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "desc": "The Singapore Botanic Gardens is a tropical garden located at the fringe of the Orchard Road shopping district in Singapore. It is one of three gardens, and the only tropical garden, to be honoured as a UNESCO World Heritage Site.", "url": "https://en.wikipedia.org/wiki/Singapore_Botanic_Gardens", "photo_src": "commons"}, "skyhelix": {"title": "Sentosa", "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/1_sentosa_aerial_2016.jpg/330px-1_sentosa_aerial_2016.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail", "desc": "Sentosa Island, known mononymously as Sentosa, is an island located off the southern coast of Singapore's main island. The island is separated from the main island of Singapore by a channel of water, the Keppel Harbour, and is adjacent to Pulau Brani, a smaller island wedged between Sentosa and the main island.", "url": "https://en.wikipedia.org/wiki/Sentosa"}, "lantern": {"title": "The Amazing Race Asia 2", "photo": "https://upload.wikimedia.org/wikipedia/en/1/19/The_Amazing_Race_Asia_logo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled", "desc": "The Amazing Race Asia 2 is the second season of The Amazing Race Asia, an Asian reality competition show based on the American series The Amazing Race. It featured ten teams of two with a pre-existing relationship, in a race around the world to win US$100,000.", "url": "https://en.wikipedia.org/wiki/The_Amazing_Race_Asia_2"}};
+const MAP = {"bounds": {"w": 103.6, "e": 104.04, "s": 1.21, "n": 1.48}, "rings": [[[103.6057, 1.2227], [103.609, 1.2187], [103.6422, 1.2101], [103.6586, 1.2172], [103.6535, 1.2213], [103.6191, 1.2214], [103.6191, 1.2292], [103.6499, 1.2292], [103.6499, 1.2381], [103.6174, 1.2381], [103.6174, 1.245], [103.6377, 1.245], [103.6443, 1.248], [103.6444, 1.254], [103.6174, 1.254], [103.6174, 1.2609], [103.6434, 1.2609], [103.6434, 1.2697], [103.6398, 1.2699], [103.6404, 1.2791], [103.6479, 1.2796], [103.6502, 1.2844], [103.6352, 1.3109], [103.6376, 1.3164], [103.6401, 1.3139], [103.6396, 1.3124], [103.6405, 1.3134], [103.6433, 1.3113], [103.6497, 1.3174], [103.6518, 1.3157], [103.6462, 1.309], [103.6498, 1.3052], [103.649, 1.3038], [103.654, 1.3102], [103.657, 1.3111], [103.6548, 1.3057], [103.6498, 1.3017], [103.6508, 1.3005], [103.6534, 1.3026], [103.6518, 1.2993], [103.6538, 1.301], [103.6549, 1.2997], [103.6531, 1.2978], [103.6552, 1.2996], [103.6573, 1.2979], [103.6549, 1.2956], [103.6582, 1.2972], [103.6588, 1.2953], [103.6648, 1.2919], [103.6664, 1.2888], [103.6645, 1.2869], [103.6744, 1.2953], [103.6695, 1.3004], [103.6687, 1.3063], [103.6727, 1.3068], [103.6732, 1.3022], [103.6784, 1.2966], [103.6778, 1.2997], [103.6801, 1.2972], [103.6819, 1.298], [103.6799, 1.3075], [103.6814, 1.31], [103.683, 1.3088], [103.6839, 1.2991], [103.6937, 1.3009], [103.6951, 1.3078], [103.6975, 1.3079], [103.6994, 1.3049], [103.7023, 1.3039], [103.7024, 1.3018], [103.7087, 1.302], [103.7084, 1.3076], [103.7108, 1.3084], [103.7113, 1.2972], [103.7119, 1.2996], [103.7219, 1.2995], [103.7146, 1.3065], [103.7126, 1.3066], [103.7127, 1.3089], [103.7158, 1.3084], [103.7279, 1.3001], [103.7298, 1.3016], [103.7408, 1.2988], [103.7432, 1.3011], [103.7434, 1.2998], [103.7447, 1.3008], [103.7442, 1.298], [103.7492, 1.2963], [103.7587, 1.2992], [103.763, 1.2947], [103.7607, 1.2906], [103.7723, 1.2837], [103.7691, 1.2784], [103.7564, 1.2858], [103.753, 1.2853], [103.7501, 1.2805], [103.7706, 1.2682], [103.7768, 1.2787], [103.7866, 1.2728], [103.7785, 1.2592], [103.7855, 1.255], [103.7953, 1.2716], [103.8051, 1.2623], [103.8067, 1.2662], [103.8101, 1.2646], [103.813, 1.2662], [103.8196, 1.2632], [103.8176, 1.2619], [103.8198, 1.2619], [103.8321, 1.2674], [103.8394, 1.2676], [103.8459, 1.2616], [103.8443, 1.2655], [103.8457, 1.2668], [103.8512, 1.2607], [103.8516, 1.2729], [103.8585, 1.2694], [103.8608, 1.2647], [103.86, 1.2678], [103.8717, 1.2769], [103.8714, 1.2805], [103.8737, 1.2822], [103.8775, 1.2806], [103.8759, 1.2808], [103.8839, 1.2868], [103.8865, 1.2865], [103.8863, 1.2884], [103.8937, 1.2935], [103.8964, 1.2932], [103.9172, 1.3016], [103.9704, 1.316], [103.9766, 1.3164], [103.9768, 1.3152], [103.9836, 1.3168], [103.9852, 1.3134], [103.984, 1.3121], [103.9907, 1.314], [103.9981, 1.3103], [104.0057, 1.3114], [104.0116, 1.3094], [104.0145, 1.311], [104.0154, 1.3157], [104.023, 1.3157], [104.0229, 1.32], [104.0288, 1.3201], [104.0289, 1.3158], [104.0325, 1.3159], [104.0336, 1.3174], [104.0323, 1.3249], [104.0224, 1.3256], [104.021, 1.3278], [104.0223, 1.3332], [104.0322, 1.3533], [104.0326, 1.3585], [104.0414, 1.3542], [104.0426, 1.3485], [104.0431, 1.3523], [104.028, 1.3637], [104.0137, 1.3702], [104.0102, 1.3687], [104.0062, 1.37], [104.0065, 1.3725], [104.0088, 1.3736], [104.006, 1.3748], [104.0023, 1.3838], [103.9977, 1.3896], [103.9871, 1.3934], [103.9901, 1.3901], [103.9852, 1.3927], [103.9769, 1.3923], [103.9672, 1.3833], [103.9676, 1.3812], [103.951, 1.3824], [103.9379, 1.3899], [103.9342, 1.3967], [103.9303, 1.3995], [103.931, 1.4039], [103.9164, 1.4172], [103.9141, 1.4163], [103.9125, 1.4212], [103.9045, 1.4204], [103.8998, 1.4176], [103.8771, 1.432], [103.8706, 1.4293], [103.8637, 1.4227], [103.8574, 1.4254], [103.8626, 1.435], [103.8573, 1.4417], [103.8548, 1.4483], [103.8464, 1.4482], [103.8476, 1.446], [103.8457, 1.4479], [103.8459, 1.4541], [103.848, 1.4491], [103.8521, 1.4513], [103.8512, 1.4547], [103.8364, 1.4641], [103.832, 1.4605], [103.8343, 1.4647], [103.8276, 1.4686], [103.8246, 1.4633], [103.8221, 1.4666], [103.8185, 1.4639], [103.8224, 1.469], [103.8183, 1.4716], [103.8054, 1.4697], [103.8076, 1.4657], [103.8049, 1.4695], [103.8016, 1.4684], [103.7708, 1.4485], [103.769, 1.4525], [103.7696, 1.4487], [103.7627, 1.4379], [103.7543, 1.4384], [103.7497, 1.4368], [103.744, 1.4403], [103.7384, 1.4389], [103.7378, 1.4406], [103.7366, 1.4387], [103.7372, 1.4427], [103.7303, 1.4494], [103.7229, 1.448], [103.7213, 1.4512], [103.713, 1.4494], [103.7066, 1.4459], [103.6956, 1.4349], [103.6883, 1.433], [103.6857, 1.4303], [103.6831, 1.4311], [103.6805, 1.4287], [103.678, 1.429], [103.6744, 1.425], [103.6717, 1.4153], [103.673, 1.414], [103.6624, 1.4056], [103.6636, 1.4023], [103.6615, 1.3887], [103.6574, 1.3843], [103.653, 1.3732], [103.6511, 1.3745], [103.6513, 1.3728], [103.6493, 1.3723], [103.6438, 1.3602], [103.6406, 1.3578], [103.6383, 1.3504], [103.6368, 1.3516], [103.6344, 1.3495], [103.6347, 1.3462], [103.6365, 1.3456], [103.6356, 1.3435], [103.6344, 1.3446], [103.6356, 1.3434], [103.6342, 1.3419], [103.634, 1.3445], [103.6332, 1.3427], [103.6348, 1.342], [103.6337, 1.3378], [103.6213, 1.3197], [103.6208, 1.3148], [103.6225, 1.3141], [103.6245, 1.3192], [103.6266, 1.3185], [103.6182, 1.2971], [103.6197, 1.2837], [103.6105, 1.2747], [103.6103, 1.2786], [103.6092, 1.275], [103.6104, 1.2746], [103.6067, 1.2647], [103.6098, 1.2647], [103.6098, 1.2611], [103.6057, 1.2611], [103.6098, 1.2602], [103.6098, 1.2573], [103.6098, 1.2559], [103.6057, 1.2557], [103.612, 1.2557], [103.612, 1.253], [103.606, 1.2529], [103.6089, 1.2527], [103.6089, 1.2498], [103.606, 1.2498], [103.6089, 1.2496], [103.6089, 1.2466], [103.606, 1.2464], [103.6125, 1.2464], [103.6125, 1.2437], [103.6057, 1.2437], [103.6057, 1.2227]], [[103.6537, 1.2682], [103.6543, 1.2666], [103.6576, 1.2585], [103.6577, 1.2584], [103.659, 1.2552], [103.6602, 1.252], [103.6618, 1.2481], [103.662, 1.248], [103.6631, 1.245], [103.6651, 1.2426], [103.6687, 1.2349], [103.6691, 1.2347], [103.6726, 1.2346], [103.6731, 1.2343], [103.6734, 1.2337], [103.6734, 1.2335], [103.6735, 1.2331], [103.6737, 1.2331], [103.6739, 1.2328], [103.6735, 1.233], [103.6735, 1.233], [103.6733, 1.2331], [103.6732, 1.2329], [103.6735, 1.2326], [103.6736, 1.2327], [103.6738, 1.2326], [103.674, 1.2326], [103.6745, 1.2322], [103.6749, 1.2322], [103.6756, 1.2309], [103.6754, 1.2308], [103.6755, 1.2307], [103.6753, 1.2307], [103.6756, 1.2301], [103.6759, 1.2303], [103.6765, 1.229], [103.6765, 1.229], [103.6767, 1.2287], [103.6767, 1.2285], [103.6766, 1.2284], [103.6761, 1.2279], [103.6762, 1.2276], [103.6759, 1.2273], [103.6727, 1.224], [103.6723, 1.2236], [103.6719, 1.2236], [103.6717, 1.2239], [103.6701, 1.2271], [103.67, 1.2279], [103.6699, 1.2284], [103.6696, 1.2284], [103.6697, 1.2272], [103.6716, 1.2232], [103.6725, 1.2227], [103.6733, 1.2226], [103.6742, 1.223], [103.6829, 1.2317], [103.6828, 1.2318], [103.683, 1.2319], [103.683, 1.232], [103.683, 1.2321], [103.6826, 1.2331], [103.687, 1.2376], [103.6877, 1.2369], [103.6878, 1.2369], [103.6879, 1.2369], [103.6879, 1.2369], [103.6882, 1.2372], [103.6882, 1.2371], [103.6896, 1.2386], [103.6901, 1.2392], [103.6904, 1.2401], [103.6905, 1.2409], [103.6905, 1.2417], [103.6871, 1.2537], [103.6866, 1.255], [103.6859, 1.2577], [103.6842, 1.2593], [103.6801, 1.2631], [103.685, 1.2684], [103.6883, 1.2654], [103.6885, 1.2654], [103.6887, 1.2653], [103.6887, 1.2652], [103.689, 1.2649], [103.6891, 1.2645], [103.6897, 1.2642], [103.6902, 1.2636], [103.6909, 1.263], [103.6917, 1.2623], [103.6928, 1.2613], [103.6936, 1.2605], [103.6962, 1.251], [103.6963, 1.2509], [103.6964, 1.2509], [103.7067, 1.2548], [103.7073, 1.255], [103.7118, 1.2575], [103.7139, 1.2588], [103.7141, 1.2591], [103.7142, 1.2593], [103.7142, 1.2595], [103.7142, 1.2596], [103.7142, 1.2598], [103.7141, 1.2599], [103.714, 1.26], [103.7138, 1.2602], [103.7106, 1.2621], [103.7098, 1.2628], [103.7049, 1.2655], [103.7048, 1.2656], [103.7061, 1.2684], [103.7066, 1.2688], [103.7087, 1.2677], [103.709, 1.2676], [103.71, 1.2695], [103.7106, 1.2685], [103.7106, 1.2669], [103.7178, 1.2629], [103.7182, 1.2625], [103.7188, 1.262], [103.7188, 1.2621], [103.7193, 1.2617], [103.7192, 1.2616], [103.7205, 1.2609], [103.7206, 1.2611], [103.7207, 1.261], [103.7206, 1.2609], [103.7207, 1.2609], [103.7208, 1.261], [103.7211, 1.2608], [103.7216, 1.2607], [103.7222, 1.2603], [103.7228, 1.2599], [103.7231, 1.2598], [103.7235, 1.2598], [103.7292, 1.2625], [103.7303, 1.2635], [103.7321, 1.2649], [103.7322, 1.2651], [103.7322, 1.2654], [103.732, 1.2655], [103.7301, 1.2669], [103.7289, 1.2674], [103.728, 1.2677], [103.7268, 1.2683], [103.7256, 1.2687], [103.7252, 1.2689], [103.7249, 1.269], [103.7245, 1.2689], [103.7237, 1.2692], [103.7244, 1.2694], [103.7248, 1.2694], [103.7303, 1.2672], [103.7325, 1.2655], [103.7329, 1.2655], [103.7336, 1.2661], [103.7337, 1.2664], [103.7325, 1.2688], [103.732, 1.2693], [103.731, 1.2698], [103.726, 1.2713], [103.7261, 1.2714], [103.7263, 1.2716], [103.7272, 1.2713], [103.728, 1.271], [103.7281, 1.271], [103.7286, 1.2709], [103.7287, 1.2709], [103.7287, 1.2708], [103.7291, 1.2706], [103.7292, 1.2708], [103.7303, 1.2704], [103.7305, 1.2701], [103.7309, 1.27], [103.7319, 1.2701], [103.7328, 1.2692], [103.7348, 1.2701], [103.7369, 1.2705], [103.7383, 1.2713], [103.7396, 1.2724], [103.7402, 1.273], [103.7402, 1.2737], [103.737, 1.277], [103.7357, 1.2782], [103.7352, 1.2782], [103.7344, 1.2788], [103.7334, 1.2788], [103.7327, 1.2786], [103.7318, 1.2788], [103.732, 1.2789], [103.7309, 1.28], [103.7299, 1.2809], [103.7296, 1.2807], [103.7292, 1.2809], [103.7287, 1.2818], [103.7265, 1.2841], [103.7263, 1.2851], [103.7259, 1.2874], [103.7247, 1.2894], [103.7216, 1.2912], [103.7215, 1.2911], [103.7213, 1.2912], [103.7208, 1.2913], [103.7202, 1.291], [103.7189, 1.2898], [103.7188, 1.2899], [103.719, 1.2902], [103.72, 1.2911], [103.7199, 1.2913], [103.7198, 1.2915], [103.7196, 1.2915], [103.7195, 1.2916], [103.718, 1.2919], [103.7178, 1.2918], [103.7175, 1.2906], [103.7168, 1.2906], [103.7134, 1.2915], [103.7134, 1.2917], [103.7125, 1.2917], [103.7123, 1.2919], [103.7121, 1.2921], [103.712, 1.2924], [103.7119, 1.2928], [103.7118, 1.2931], [103.7119, 1.2966], [103.7113, 1.2966], [103.7113, 1.2917], [103.7101, 1.2917], [103.709, 1.2921], [103.7088, 1.2927], [103.7083, 1.2924], [103.7073, 1.2926], [103.7065, 1.2925], [103.7054, 1.2919], [103.7051, 1.2915], [103.7052, 1.2909], [103.7048, 1.291], [103.7042, 1.291], [103.7035, 1.2903], [103.7001, 1.2861], [103.7007, 1.2852], [103.7002, 1.2849], [103.6993, 1.2838], [103.6982, 1.283], [103.6968, 1.2823], [103.6961, 1.2812], [103.696, 1.2799], [103.695, 1.2798], [103.6949, 1.2796], [103.6962, 1.2778], [103.6954, 1.2777], [103.6952, 1.277], [103.6945, 1.2769], [103.6934, 1.2761], [103.6922, 1.277], [103.691, 1.2759], [103.6903, 1.2748], [103.6885, 1.2723], [103.6841, 1.2764], [103.6866, 1.2786], [103.6908, 1.2829], [103.6916, 1.2855], [103.6952, 1.2895], [103.6957, 1.2902], [103.6955, 1.2906], [103.6908, 1.2905], [103.6905, 1.2907], [103.6878, 1.2906], [103.6867, 1.2904], [103.6839, 1.2894], [103.6807, 1.2876], [103.6758, 1.2846], [103.67, 1.2805], [103.6637, 1.276], [103.6605, 1.2737], [103.6585, 1.2765], [103.6582, 1.2763], [103.6575, 1.2757], [103.656, 1.2745], [103.6556, 1.2743], [103.6554, 1.274], [103.6539, 1.2729], [103.6539, 1.2701], [103.6538, 1.27], [103.6537, 1.2682]], [[103.8065, 1.2595], [103.8066, 1.2593], [103.8068, 1.2592], [103.8069, 1.2589], [103.8076, 1.2583], [103.8079, 1.2582], [103.8083, 1.2576], [103.8088, 1.2572], [103.8088, 1.257], [103.809, 1.2565], [103.8095, 1.256], [103.8098, 1.2556], [103.8102, 1.2556], [103.8102, 1.2557], [103.81, 1.2558], [103.8099, 1.2558], [103.81, 1.256], [103.8103, 1.2562], [103.8107, 1.2562], [103.8108, 1.2562], [103.8113, 1.2558], [103.8116, 1.2556], [103.8118, 1.2553], [103.8119, 1.255], [103.8123, 1.255], [103.8128, 1.2549], [103.8129, 1.2548], [103.8132, 1.2544], [103.8133, 1.2543], [103.8134, 1.2538], [103.8134, 1.2538], [103.8138, 1.2538], [103.814, 1.2538], [103.8144, 1.2535], [103.8147, 1.2531], [103.8147, 1.2528], [103.8147, 1.2525], [103.8148, 1.2524], [103.8149, 1.2524], [103.8151, 1.2525], [103.8155, 1.2525], [103.8157, 1.2524], [103.8159, 1.2523], [103.8161, 1.252], [103.8163, 1.2516], [103.8161, 1.2515], [103.816, 1.2514], [103.8161, 1.2513], [103.8162, 1.2513], [103.8162, 1.2514], [103.8163, 1.2514], [103.8171, 1.2509], [103.8173, 1.2507], [103.8172, 1.2506], [103.8172, 1.2505], [103.8175, 1.2503], [103.8181, 1.2498], [103.8187, 1.2494], [103.8198, 1.249], [103.8198, 1.2488], [103.8199, 1.2488], [103.8199, 1.2488], [103.82, 1.249], [103.8205, 1.2492], [103.8205, 1.2493], [103.8202, 1.2494], [103.8203, 1.2496], [103.8204, 1.2497], [103.8207, 1.2498], [103.821, 1.2497], [103.8213, 1.2496], [103.8215, 1.2494], [103.8218, 1.2489], [103.8219, 1.2485], [103.822, 1.2485], [103.8224, 1.248], [103.8233, 1.2479], [103.8236, 1.2477], [103.8238, 1.2475], [103.824, 1.2472], [103.824, 1.247], [103.824, 1.2466], [103.8239, 1.2463], [103.8238, 1.2461], [103.8238, 1.2463], [103.8237, 1.2463], [103.8234, 1.2466], [103.8233, 1.2466], [103.8233, 1.2465], [103.8235, 1.2463], [103.8235, 1.2461], [103.8235, 1.2458], [103.8236, 1.2458], [103.8237, 1.2457], [103.8256, 1.2437], [103.8256, 1.2436], [103.8258, 1.2436], [103.8261, 1.2432], [103.8271, 1.242], [103.8271, 1.2419], [103.8273, 1.242], [103.8275, 1.2422], [103.8274, 1.2424], [103.8273, 1.2424], [103.8273, 1.2426], [103.8275, 1.2427], [103.8278, 1.2429], [103.8279, 1.2428], [103.8283, 1.2428], [103.8285, 1.2426], [103.8288, 1.2423], [103.829, 1.2418], [103.8291, 1.2414], [103.8291, 1.2413], [103.8297, 1.2413], [103.8299, 1.2412], [103.8302, 1.241], [103.8304, 1.2406], [103.8304, 1.2403], [103.8303, 1.2399], [103.83, 1.24], [103.8298, 1.2401], [103.8298, 1.2401], [103.8298, 1.2398], [103.8298, 1.2396], [103.83, 1.2398], [103.8301, 1.2398], [103.8303, 1.2397], [103.8305, 1.2395], [103.8316, 1.2384], [103.8325, 1.2379], [103.8329, 1.2378], [103.8333, 1.2378], [103.8339, 1.2381], [103.8347, 1.2389], [103.8351, 1.2391], [103.8355, 1.2391], [103.8359, 1.239], [103.8362, 1.239], [103.8365, 1.2391], [103.8366, 1.2392], [103.8367, 1.2394], [103.8367, 1.2396], [103.8371, 1.2396], [103.8371, 1.2393], [103.8371, 1.2391], [103.8368, 1.2388], [103.8364, 1.2387], [103.8364, 1.2386], [103.8373, 1.2387], [103.8375, 1.2389], [103.8384, 1.2396], [103.8395, 1.2403], [103.8398, 1.2405], [103.8408, 1.2416], [103.841, 1.2418], [103.841, 1.2419], [103.8415, 1.2423], [103.8416, 1.2423], [103.8421, 1.243], [103.8432, 1.244], [103.8439, 1.2447], [103.8443, 1.2452], [103.8449, 1.2462], [103.8459, 1.2476], [103.8474, 1.2499], [103.8481, 1.2509], [103.8482, 1.2512], [103.8484, 1.2521], [103.8464, 1.2532], [103.8459, 1.2532], [103.8456, 1.2532], [103.8452, 1.253], [103.8449, 1.2529], [103.8447, 1.2526], [103.8436, 1.2524], [103.8431, 1.2523], [103.8424, 1.2523], [103.8423, 1.2522], [103.8422, 1.2521], [103.842, 1.2521], [103.8418, 1.2522], [103.8418, 1.2522], [103.8419, 1.2532], [103.8418, 1.2536], [103.8416, 1.2537], [103.8414, 1.2537], [103.8404, 1.2535], [103.8402, 1.2536], [103.8401, 1.2537], [103.8391, 1.254], [103.8383, 1.2541], [103.8377, 1.2536], [103.8374, 1.2535], [103.8373, 1.2534], [103.8373, 1.2532], [103.8371, 1.2532], [103.8369, 1.2533], [103.8366, 1.2532], [103.836, 1.2532], [103.8349, 1.2533], [103.8344, 1.2534], [103.8341, 1.2536], [103.833, 1.2544], [103.8322, 1.2547], [103.8309, 1.2548], [103.8301, 1.2546], [103.8294, 1.2545], [103.8272, 1.2546], [103.8259, 1.255], [103.8252, 1.2553], [103.8244, 1.256], [103.8244, 1.2561], [103.8239, 1.2564], [103.8238, 1.2566], [103.8238, 1.2567], [103.8235, 1.2568], [103.8234, 1.2573], [103.8233, 1.2575], [103.8234, 1.2578], [103.8235, 1.2589], [103.8232, 1.2589], [103.8232, 1.2585], [103.823, 1.2585], [103.823, 1.2584], [103.8218, 1.2585], [103.8218, 1.2582], [103.8216, 1.2582], [103.8214, 1.2583], [103.8213, 1.2584], [103.8212, 1.2583], [103.8208, 1.2586], [103.8205, 1.2589], [103.8201, 1.2592], [103.82, 1.2592], [103.8201, 1.259], [103.82, 1.2589], [103.8198, 1.2593], [103.8198, 1.2593], [103.8199, 1.2589], [103.8197, 1.2588], [103.8195, 1.2593], [103.8192, 1.2593], [103.8189, 1.2596], [103.8188, 1.2596], [103.8186, 1.2596], [103.8182, 1.26], [103.8178, 1.26], [103.8174, 1.2599], [103.8174, 1.26], [103.817, 1.26], [103.8164, 1.2598], [103.8156, 1.2595], [103.815, 1.2591], [103.8146, 1.2589], [103.8143, 1.259], [103.8135, 1.2591], [103.8133, 1.2591], [103.8127, 1.2591], [103.8126, 1.259], [103.8123, 1.2591], [103.81, 1.2597], [103.8097, 1.2598], [103.809, 1.26], [103.8088, 1.2601], [103.8085, 1.2601], [103.808, 1.2599], [103.8077, 1.2599], [103.8074, 1.2601], [103.8072, 1.2601], [103.807, 1.26], [103.8067, 1.2599], [103.8065, 1.2598], [103.8065, 1.2595]], [[103.7395, 1.2343], [103.7396, 1.234], [103.7396, 1.2339], [103.74, 1.2331], [103.7401, 1.2328], [103.7403, 1.2325], [103.7406, 1.2322], [103.741, 1.232], [103.7416, 1.2317], [103.7423, 1.2314], [103.7428, 1.2312], [103.7432, 1.2311], [103.7437, 1.2311], [103.745, 1.2312], [103.7453, 1.2312], [103.7454, 1.2313], [103.7456, 1.2312], [103.7477, 1.2308], [103.7482, 1.2306], [103.7483, 1.2306], [103.7485, 1.2306], [103.7518, 1.2299], [103.752, 1.2298], [103.7522, 1.2298], [103.7524, 1.2296], [103.7523, 1.2294], [103.7527, 1.2292], [103.7528, 1.2294], [103.7536, 1.229], [103.7541, 1.2288], [103.7544, 1.2286], [103.7551, 1.2281], [103.7557, 1.2278], [103.7557, 1.2277], [103.7557, 1.2276], [103.7557, 1.2276], [103.7565, 1.2272], [103.7565, 1.2273], [103.7566, 1.2273], [103.7567, 1.2273], [103.7571, 1.2272], [103.759, 1.2262], [103.7591, 1.2262], [103.7593, 1.2262], [103.7597, 1.2261], [103.763, 1.2254], [103.7641, 1.2252], [103.7673, 1.225], [103.7675, 1.2251], [103.7675, 1.2249], [103.7676, 1.2249], [103.7679, 1.225], [103.7689, 1.225], [103.7708, 1.2274], [103.7703, 1.228], [103.7703, 1.2282], [103.77, 1.2284], [103.7701, 1.2285], [103.7699, 1.2286], [103.7699, 1.2286], [103.7693, 1.2288], [103.7689, 1.2291], [103.7687, 1.2291], [103.7686, 1.2292], [103.7682, 1.2294], [103.7682, 1.2295], [103.7683, 1.2295], [103.7684, 1.2295], [103.7672, 1.2301], [103.7672, 1.2299], [103.7667, 1.23], [103.7662, 1.23], [103.7657, 1.2301], [103.7653, 1.2301], [103.7648, 1.2302], [103.7636, 1.2298], [103.7634, 1.2299], [103.7633, 1.2299], [103.7613, 1.2304], [103.7611, 1.2306], [103.7607, 1.2307], [103.7605, 1.2307], [103.76, 1.231], [103.7598, 1.2311], [103.7594, 1.2314], [103.7592, 1.2317], [103.759, 1.2319], [103.7591, 1.2319], [103.7592, 1.232], [103.7591, 1.2323], [103.759, 1.2323], [103.759, 1.2325], [103.7589, 1.2329], [103.7586, 1.2337], [103.7585, 1.2341], [103.7587, 1.2342], [103.7586, 1.2343], [103.7585, 1.2342], [103.7584, 1.2346], [103.7583, 1.2349], [103.7583, 1.2349], [103.7582, 1.2352], [103.7582, 1.2352], [103.758, 1.2356], [103.758, 1.2359], [103.7579, 1.2362], [103.7574, 1.2366], [103.7571, 1.2366], [103.7565, 1.2365], [103.7549, 1.2353], [103.7545, 1.2343], [103.7544, 1.2343], [103.7543, 1.2344], [103.7509, 1.2357], [103.7508, 1.2359], [103.7505, 1.2363], [103.7504, 1.2365], [103.7501, 1.2368], [103.7498, 1.2369], [103.7495, 1.237], [103.7491, 1.2371], [103.7487, 1.2372], [103.7481, 1.2373], [103.748, 1.2373], [103.7472, 1.2374], [103.7468, 1.2375], [103.7457, 1.2374], [103.744, 1.237], [103.7437, 1.2369], [103.7433, 1.2369], [103.7426, 1.2364], [103.7414, 1.2356], [103.7409, 1.2353], [103.7406, 1.2352], [103.7402, 1.2351], [103.74, 1.235], [103.7399, 1.2349], [103.7397, 1.2347], [103.7396, 1.2345], [103.7395, 1.2343]], [[103.7596, 1.2375], [103.7597, 1.2375], [103.7597, 1.2368], [103.7599, 1.2361], [103.7604, 1.2345], [103.7604, 1.2338], [103.7604, 1.2335], [103.7607, 1.2324], [103.7634, 1.2312], [103.765, 1.2312], [103.7653, 1.2311], [103.7672, 1.2307], [103.7683, 1.2303], [103.7707, 1.2294], [103.7723, 1.228], [103.7726, 1.2275], [103.7726, 1.2269], [103.7728, 1.2264], [103.7729, 1.2258], [103.7731, 1.225], [103.7733, 1.2249], [103.7737, 1.2248], [103.7749, 1.2248], [103.7755, 1.2248], [103.7763, 1.2247], [103.7771, 1.2245], [103.7789, 1.224], [103.7791, 1.2241], [103.779, 1.2245], [103.7791, 1.2245], [103.7777, 1.2272], [103.7768, 1.2276], [103.777, 1.2283], [103.7782, 1.2272], [103.7783, 1.2273], [103.778, 1.2276], [103.7781, 1.2277], [103.778, 1.2277], [103.7779, 1.2278], [103.777, 1.2287], [103.7771, 1.2288], [103.7743, 1.2318], [103.7741, 1.2316], [103.7732, 1.2325], [103.7733, 1.2327], [103.7731, 1.2329], [103.7729, 1.2328], [103.7719, 1.2337], [103.7721, 1.2339], [103.7717, 1.2342], [103.7715, 1.234], [103.7714, 1.2342], [103.771, 1.2338], [103.7704, 1.2342], [103.7703, 1.2346], [103.77, 1.235], [103.7704, 1.2355], [103.7701, 1.2356], [103.7698, 1.2352], [103.769, 1.2359], [103.7683, 1.2365], [103.7684, 1.2367], [103.7685, 1.2366], [103.7687, 1.2368], [103.7683, 1.2371], [103.7681, 1.2369], [103.7682, 1.2368], [103.768, 1.2366], [103.7679, 1.2368], [103.7679, 1.237], [103.7666, 1.2377], [103.7666, 1.2378], [103.7666, 1.238], [103.7669, 1.2383], [103.7666, 1.2384], [103.7664, 1.238], [103.7656, 1.2387], [103.7653, 1.239], [103.765, 1.2394], [103.7651, 1.2395], [103.7652, 1.2394], [103.7654, 1.2396], [103.765, 1.2399], [103.7648, 1.2396], [103.7639, 1.24], [103.764, 1.2403], [103.7641, 1.2403], [103.7642, 1.2405], [103.7638, 1.2407], [103.7637, 1.2404], [103.7638, 1.2404], [103.7637, 1.2401], [103.7635, 1.2402], [103.7632, 1.2401], [103.7619, 1.2405], [103.7611, 1.2404], [103.7608, 1.2404], [103.7603, 1.2401], [103.76, 1.2399], [103.7599, 1.2395], [103.7598, 1.239], [103.7597, 1.2388], [103.7596, 1.2388], [103.7596, 1.2375]], [[103.7467, 1.225], [103.7468, 1.225], [103.747, 1.2257], [103.7474, 1.2255], [103.7477, 1.2252], [103.7478, 1.2247], [103.7478, 1.2244], [103.7477, 1.2241], [103.7475, 1.2239], [103.7469, 1.2243], [103.7469, 1.2242], [103.7475, 1.2238], [103.7486, 1.223], [103.7488, 1.2229], [103.749, 1.2229], [103.7494, 1.223], [103.7504, 1.2235], [103.7504, 1.2235], [103.7501, 1.2234], [103.7495, 1.2238], [103.7495, 1.2241], [103.7495, 1.2245], [103.7497, 1.2249], [103.7499, 1.2251], [103.7502, 1.2255], [103.7503, 1.2258], [103.7504, 1.2261], [103.7503, 1.2261], [103.7501, 1.2259], [103.7499, 1.226], [103.7497, 1.2261], [103.7492, 1.226], [103.7485, 1.226], [103.7481, 1.2261], [103.7476, 1.2263], [103.7473, 1.2266], [103.7471, 1.2271], [103.747, 1.2276], [103.747, 1.2281], [103.7472, 1.2282], [103.7473, 1.2283], [103.7475, 1.2283], [103.7484, 1.2279], [103.7484, 1.228], [103.7476, 1.2283], [103.7473, 1.2283], [103.7471, 1.2283], [103.747, 1.2282], [103.7468, 1.2281], [103.7467, 1.2279], [103.7468, 1.2277], [103.7472, 1.2269], [103.7472, 1.2266], [103.7471, 1.2262], [103.7467, 1.225]], [[103.7492, 1.2276], [103.7499, 1.2273], [103.7505, 1.227], [103.7505, 1.2269], [103.7506, 1.2268], [103.7509, 1.2266], [103.7513, 1.2265], [103.7514, 1.2263], [103.7513, 1.2262], [103.7513, 1.226], [103.7516, 1.2256], [103.7519, 1.2252], [103.7522, 1.2246], [103.7523, 1.2244], [103.7523, 1.2242], [103.7522, 1.2238], [103.752, 1.2236], [103.7519, 1.2235], [103.7518, 1.2234], [103.7516, 1.2234], [103.7513, 1.2234], [103.7513, 1.2234], [103.7514, 1.2233], [103.7517, 1.2233], [103.7519, 1.2234], [103.7537, 1.2239], [103.7539, 1.224], [103.7539, 1.2241], [103.7537, 1.224], [103.7532, 1.2238], [103.753, 1.2238], [103.7529, 1.2242], [103.7528, 1.2246], [103.753, 1.2249], [103.7531, 1.2251], [103.7533, 1.2252], [103.7534, 1.2252], [103.7538, 1.2247], [103.7539, 1.2246], [103.754, 1.2246], [103.7539, 1.2248], [103.7529, 1.2257], [103.7524, 1.2261], [103.75, 1.2274], [103.7492, 1.2277], [103.7492, 1.2276]], [[103.8211, 1.2482], [103.8211, 1.2481], [103.8212, 1.248], [103.8212, 1.2479], [103.8222, 1.2472], [103.8223, 1.2472], [103.8225, 1.2472], [103.8226, 1.2473], [103.8227, 1.2473], [103.8227, 1.2473], [103.8226, 1.2474], [103.8226, 1.2474], [103.8225, 1.2473], [103.8224, 1.2473], [103.8224, 1.2473], [103.8222, 1.2474], [103.8222, 1.2475], [103.8221, 1.2476], [103.8219, 1.2479], [103.8218, 1.2479], [103.8216, 1.2481], [103.8215, 1.2481], [103.8214, 1.2483], [103.8213, 1.2483], [103.8214, 1.2484], [103.8215, 1.2484], [103.8214, 1.2485], [103.8214, 1.2485], [103.8213, 1.2485], [103.8212, 1.2484], [103.8211, 1.2482]]]};
+const MRT = {"supertree": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 441}, "flower-dome": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 524}, "cloud-forest": {"station": "Gardens by the Bay", "line": "TE22", "walk_m": 666}, "garden-rhapsody": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 441}, "mbs-skypark": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 144}, "shoppes-mbs": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 91}, "spectra": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 245}, "merlion": {"station": "Raffles Place", "line": "NS26;EW14", "walk_m": 479}, "helix": {"station": "Promenade", "line": "CC4;DT15", "walk_m": 427}, "artscience": {"station": "Bayfront", "line": "DT16;CE1", "walk_m": 413}, "flyer": {"station": "Promenade", "line": "CC4;DT15", "walk_m": 509}, "capitaspring": {"station": "Telok Ayer", "line": "DT18", "walk_m": 171}, "lau-pa-sat": {"station": "Downtown", "line": "DT17", "walk_m": 297}, "satay-bay": {"station": "Gardens by the Bay", "line": "TE22", "walk_m": 383}, "buddha-tooth": {"station": "Maxwell", "line": "TE18", "walk_m": 113}, "sri-mariamman": {"station": "Chinatown", "line": "NE4;DT19", "walk_m": 216}, "chinatown-st": {"station": "Maxwell", "line": "TE18", "walk_m": 217}, "maxwell": {"station": "Maxwell", "line": "TE18", "walk_m": 103}, "ya-kun": {"station": "Telok Ayer", "line": "DT18", "walk_m": 264}, "sultan-mosque": {"station": "Bugis", "line": "EW12;DT14", "walk_m": 415}, "haji-lane": {"station": "Bugis", "line": "EW12;DT14", "walk_m": 363}, "arab-street": {"station": "Bugis", "line": "EW12;DT14", "walk_m": 468}, "golden-mile": {"station": "Nicoll Highway", "line": "CC5", "walk_m": 263}, "national-gallery": {"station": "City Hall", "line": "NS25;EW13", "walk_m": 334}, "acm": {"station": "Raffles Place", "line": "NS26;EW14", "walk_m": 436}, "national-museum": {"station": "Bras Basah", "line": "CC2", "walk_m": 252}, "chijmes": {"station": "Bras Basah", "line": "CC2", "walk_m": 218}, "victoria-th": {"station": "Raffles Place", "line": "NS26;EW14", "walk_m": 495}, "raffles-bar": {"station": "Esplanade", "line": "CC3", "walk_m": 172}, "fort-canning": {"station": "Fort Canning", "line": "", "walk_m": 293}, "clarke-quay": {"station": "Clarke Quay", "line": "NE5", "walk_m": 260}, "little-india": {"station": "Little India", "line": "NE7;DT12", "walk_m": 112}, "veeramakaliamman": {"station": "Rochor", "line": "DT13", "walk_m": 289}, "bugis": {"station": "Bugis", "line": "EW12;DT14", "walk_m": 106}, "albert-ctr": {"station": "Rochor", "line": "DT13", "walk_m": 213}, "ion": {"station": "Orchard", "line": "NS22;TE14", "walk_m": 106}, "takashimaya": {"station": "Orchard", "line": "NS22;TE14", "walk_m": 365}, "313": {"station": "Somerset", "line": "NS23", "walk_m": 87}, "emerald-hill": {"station": "Somerset", "line": "NS23", "walk_m": 153}, "food-opera": {"station": "Orchard", "line": "NS22;TE14", "walk_m": 106}, "universal": {"station": "Resorts World", "line": "Resorts World", "walk_m": 359}, "oceanarium": {"station": "Resorts World", "line": "Resorts World", "walk_m": 315}, "adventure-cove": {"station": "Resorts World", "line": "Resorts World", "walk_m": 237}, "siloso-beach": {"station": "Beach", "line": "", "walk_m": 1010}, "luge": {"station": "Imbiah", "line": "Imbiah", "walk_m": 185}, "cable-car": {"station": "HarbourFront", "line": "CC29;NE1", "walk_m": 769}, "wings-of-time": {"station": "Imbiah", "line": "Imbiah", "walk_m": 164}, "palawan": {"station": "Beach", "line": "", "walk_m": 431}, "madame-tussauds": {"station": "Imbiah", "line": "Imbiah", "walk_m": 162}, "sensoryscape": {"station": "Imbiah", "line": "Imbiah", "walk_m": 89}, "dolphin": {"station": "Resorts World", "line": "Resorts World", "walk_m": 282}, "malaysian-food-st": {"station": "Imbiah", "line": "Imbiah", "walk_m": 51}, "botanic": {"station": "Napier", "line": "TE12", "walk_m": 867}, "orchid": {"station": "Botanic Gardens", "line": "CC19;DT9", "walk_m": 816}, "casa-verde": {"station": "Napier", "line": "TE12", "walk_m": 803}, "jurong-lake": {"station": "Chinese Garden", "line": "EW25", "walk_m": 711}, "jewel": {"station": "C", "line": "", "walk_m": 209}, "east-coast": {"station": "Siglap", "line": "TE28", "walk_m": 624}, "ice-cream": {"station": "Napier", "line": "TE12", "walk_m": 1048}, "tiong-bahru": {"station": "Tiong Bahru", "line": "EW17", "walk_m": 28}, "ann-siang": {"station": "Maxwell", "line": "TE18", "walk_m": 194}, "joo-chiat": {"station": "Marine Parade", "line": "TE26", "walk_m": 985}, "thian-hock-keng": {"station": "Telok Ayer", "line": "DT18", "walk_m": 144}, "haw-par-villa": {"station": "Haw Par Villa", "line": "CC25", "walk_m": 21}, "fountain-wealth": {"station": "Promenade", "line": "CC4;DT15", "walk_m": 263}, "sam": {"station": "Cantonment", "line": "CC31", "walk_m": 134}, "bukit-timah-stn": {"station": "King Albert Park", "line": "CR15", "walk_m": 189}, "skyhelix": {"station": "Imbiah", "line": "Imbiah", "walk_m": 239}, "lantern": {"station": "Raffles Place", "line": "NS26;EW14", "walk_m": 183}};
+const T=(h,m)=>h*60+(m||0), fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v%60)).padStart(2,'0');
+
+/* ---- places. src:'sheet' = from the research sheet. why = what you'd actually do there ---- */
+const P=[
+ {c:'supertree',pick:1,n:'Supertree Grove + OCBC Skyway',a:'Marina Bay',lat:1.2820,lng:103.8636,d:60,th:['relaxed','luxury','nature','views'],price:'S$14',o:[T(9),T(21)],pr:0,src:'sheet',why:'Giant steel "trees" 25–50 m tall, planted with ferns and orchids up their trunks. A walkway runs between two of them; after dark they light up and play music.'},
+ {c:'flower-dome',pick:1,n:'Flower Dome',a:'Marina Bay',lat:1.2845,lng:103.8640,d:60,th:['relaxed','nature'],price:'S$32 combo',o:[T(9),T(21)],pr:0,indoor:1,src:'sheet',why:'A huge cooled glasshouse holding plants from the dry parts of the world — olive groves, baobabs, cactus. Cool and dry inside, which is a relief at midday.'},
+ {c:'cloud-forest',pick:1,n:'Cloud Forest',a:'Marina Bay',lat:1.2847,lng:103.8655,d:70,th:['relaxed','adventure','nature'],price:'in combo',o:[T(9),T(21)],pr:0,indoor:1,src:'sheet',why:'A second glasshouse built around a 35 m indoor waterfall and an artificial misty mountain. You take a lift to the top and walk down through the cloud.'},
+ {c:'garden-rhapsody',pick:1,n:'Garden Rhapsody light show',a:'Marina Bay',lat:1.2820,lng:103.8636,d:20,th:['relaxed','nightlife'],price:'Free',o:[T(19),T(21,15)],fx:[T(19,45),T(20,45)],pr:0,src:'sheet',why:'The free light and music show in the Supertree Grove, 15 minutes, twice every night. Lie on the grass rather than standing at the rail.'},
+ {c:'mbs-skypark',pick:1,n:'Marina Bay Sands SkyPark',a:'Marina Bay',lat:1.2834,lng:103.8607,d:60,th:['luxury','views'],price:'S$39',o:[T(10),T(22)],pr:0,src:'sheet',why:'The observation deck on the roof of Marina Bay Sands, 57 floors up and spanning all three hotel towers. The famous infinity pool is for hotel guests; the deck is what you can buy.'},
+ {c:'shoppes-mbs',n:'The Shoppes at Marina Bay Sands',a:'Marina Bay',lat:1.2834,lng:103.8595,d:70,th:['shopping','luxury'],price:'Free',o:[T(10),T(23)],indoor:1,src:'sheet',why:'The luxury mall underneath Marina Bay Sands, with a canal running through the basement and small boats you can ride along it.'},
+ {c:'spectra',pick:1,n:'Spectra light & water show',a:'Marina Bay',lat:1.2847,lng:103.8590,d:15,th:['relaxed','nightlife'],price:'Free',o:[T(19,30),T(22,15)],fx:[T(20),T(21)],pr:0,src:'sheet',why:'A free open-air water, light and laser show on the promenade in front of Marina Bay Sands. About 15 minutes.'},
+ {c:'merlion',n:'Merlion Park',a:'Marina Bay',lat:1.2868,lng:103.8545,d:30,th:['culture','views'],price:'Free',o:[T(6),T(23)],pr:0,src:'sheet',why:'An 8 m statue of a lion-headed fish — the city’s mascot — spouting water into the bay. Small, crowded, and the standard Singapore photograph.'},
+ {c:'helix',n:'Helix & Jubilee Bridges',a:'Marina Bay',lat:1.2893,lng:103.8610,d:25,th:['relaxed','views'],price:'Free',o:[T(6),T(23,59)],src:'sheet',why:'A footbridge built as a double spiral of steel tubing, with viewing platforms aimed at the skyline. Best after dark when it is lit.'},
+ {c:'artscience',n:'ArtScience Museum',a:'Marina Bay',lat:1.2863,lng:103.8593,d:80,th:['culture','kids'],price:'S$21',o:[T(10),T(19)],indoor:1,src:'web',why:'A lotus-shaped museum at the foot of Marina Bay Sands. Its permanent exhibition, Future World, is a series of rooms filled with interactive digital light.'},
+ {c:'flyer',pick:1,n:'Singapore Flyer',a:'Marina Bay',lat:1.2893,lng:103.8631,d:45,th:['luxury','relaxed','kids','views'],price:'S$40',o:[T(10),T(22)],src:'web',why:'A 165 m observation wheel, among the largest in the world. One full rotation takes about half an hour.'},
+ {c:'capitaspring',pick:1,n:'CapitaSpring Sky Garden',a:'Marina Bay',lat:1.2810,lng:103.8490,d:35,th:['relaxed','luxury','views'],price:'Free · book 14d ahead',o:[T(8,30),T(10,30)],pr:1,src:'sheet',why:'A free public garden on the 51st floor of an office tower, open to the sky through the middle of the building. The public slot is a narrow morning window and must be booked two weeks ahead.'},
+ {c:'lau-pa-sat',n:'Lau Pa Sat',a:'Marina Bay',lat:1.2807,lng:103.8504,d:60,th:['food','nightlife'],price:'S$8–15',o:[T(11),T(23)],meal:1,src:'sheet',why:'A Victorian cast-iron market hall, now a food court, in the middle of the banking district. Satay stalls set up in the street outside, evenings only.'},
+ {c:'satay-bay',n:'Satay by the Bay',a:'Marina Bay',lat:1.2820,lng:103.8700,d:55,th:['food','nature'],price:'S$8–15',o:[T(11),T(22)],meal:1,src:'sheet',why:'An open-air hawker centre inside Gardens by the Bay, a few minutes’ walk from the Supertrees.'},
+
+ {c:'buddha-tooth',pick:1,n:'Buddha Tooth Relic Temple',a:'Chinatown',lat:1.2815,lng:103.8444,d:45,th:['culture'],price:'Free',o:[T(9),T(17)],pr:0,indoor:1,src:'sheet',why:'A four-storey Buddhist temple and museum in Tang-dynasty style, built to house what is said to be a tooth of the Buddha. Roof garden and a giant prayer wheel upstairs. Shoulders and knees must be covered.'},
+ {c:'sri-mariamman',pick:1,n:'Sri Mariamman Temple',a:'Chinatown',lat:1.2833,lng:103.8455,d:30,th:['culture'],price:'Free',o:[T(7),T(12)],src:'sheet',why:'Singapore’s oldest Hindu temple, from 1827, with a tower of brightly painted gods above the entrance. Shoes off at the door.'},
+ {c:'chinatown-st',n:'Chinatown Street Market',a:'Chinatown',lat:1.2825,lng:103.8444,d:50,th:['shopping','culture','nightlife'],price:'Free',o:[T(11),T(22)],src:'sheet',why:'Souvenir and street-food stalls packed along Pagoda and Trengganu Streets. Busiest and best lit after dark.'},
+ {c:'maxwell',n:'Maxwell Food Centre',a:'Chinatown',lat:1.2805,lng:103.8448,d:60,th:['food'],price:'S$6–12',o:[T(8),T(21)],meal:1,pr:0,src:'sheet',why:'A covered hawker centre of about a hundred stalls, best known for Hainanese chicken rice. The famous stall has the queue; the rest are quicker and nearly as good.'},
+ {c:'ya-kun',n:'Ya Kun Kaya Toast',a:'Chinatown',lat:1.2846,lng:103.8475,d:35,th:['food'],price:'S$6',o:[T(7,30),T(19)],meal:1,src:'sheet',why:'A chain of small traditional cafés serving the standard local breakfast — toast with coconut jam, soft-boiled eggs and strong local coffee.'},
+
+ {c:'sultan-mosque',n:'Sultan Mosque',a:'Kampong Glam',lat:1.3025,lng:103.8590,d:40,th:['culture'],price:'Free',o:[T(10),T(12)],pr:0,src:'sheet',why:'The main mosque of the Malay quarter, with a large gold dome ringed by the glass bases of bottles donated by poorer worshippers. Closed to visitors at prayer times.'},
+ {c:'haji-lane',pick:1,n:'Haji Lane',a:'Kampong Glam',lat:1.3009,lng:103.8594,d:55,th:['shopping','culture','nightlife'],price:'Free',o:[T(11),T(22)],src:'sheet',why:'A very narrow lane of painted murals, independent clothes shops and small bars. Little opens before midday.'},
+ {c:'arab-street',n:'Arab Street + Muscat Street',a:'Kampong Glam',lat:1.3019,lng:103.8600,d:45,th:['shopping','culture'],price:'Free',o:[T(10),T(21)],src:'sheet',why:'A street of textile, carpet and perfume shops beside the Sultan Mosque, with Turkish and Middle Eastern cafés between them.'},
+ {c:'golden-mile',n:'Golden Mile Food Centre',a:'Kampong Glam',lat:1.3022,lng:103.8637,d:55,th:['food'],price:'S$6–12',o:[T(8),T(21)],meal:1,src:'sheet',why:'A local hawker centre strong on Thai and Hokkien stalls, far less touristed than Maxwell.'},
+
+ {c:'national-gallery',pick:1,n:'National Gallery Singapore',a:'Civic District',lat:1.2903,lng:103.8514,d:110,th:['culture','luxury'],price:'S$20',o:[T(10),T(19)],pr:0,indoor:1,src:'sheet',why:'The old Supreme Court and City Hall joined into one building, holding the largest collection of Southeast Asian art anywhere. The rooftop terrace is free to walk up to.'},
+ {c:'acm',pick:1,n:'Asian Civilisations Museum',a:'Civic District',lat:1.2874,lng:103.8518,d:90,th:['culture'],price:'S$15',o:[T(10),T(19)],indoor:1,src:'sheet',why:'A riverside museum about how trade shaped Asia. The cargo recovered from a 9th-century Arab shipwreck is the thing to see.'},
+ {c:'national-museum',n:'National Museum of Singapore',a:'Civic District',lat:1.2966,lng:103.8485,d:100,th:['culture'],price:'S$24',o:[T(10),T(19)],indoor:1,src:'sheet',why:'The national history museum, telling Singapore’s story in order from fishing village to city state. A good first stop if you have just arrived.'},
+ {c:'chijmes',n:'Chijmes',a:'Civic District',lat:1.2950,lng:103.8513,d:35,th:['culture','luxury','nightlife'],price:'Free',o:[T(10),T(23)],src:'sheet',why:'A 19th-century convent and Gothic chapel converted into a courtyard of restaurants and bars. Floodlit at night.'},
+ {c:'st-andrews',n:"St Andrew's Cathedral",a:'Civic District',lat:1.2928,lng:103.8513,d:25,th:['culture'],price:'Free',o:[T(9),T(17)],indoor:1,src:'sheet',why:'A white Gothic-revival cathedral on an open lawn in the middle of the civic district. Quiet, and takes a few minutes.'},
+ {c:'victoria-th',n:'Victoria Theatre',a:'Civic District',lat:1.2879,lng:103.8513,d:25,th:['culture'],price:'Free outside',o:[T(10),T(18)],src:'sheet',why:'A Victorian theatre and concert hall with a clock tower, and the original statue of Stamford Raffles standing outside.'},
+ {c:'raffles-bar',n:'Long Bar, Raffles Hotel',a:'Civic District',lat:1.2946,lng:103.8545,d:50,th:['luxury','nightlife'],price:'S$39 sling',o:[T(12),T(22,30)],indoor:1,src:'sheet',why:'The bar inside the colonial Raffles Hotel where the Singapore Sling was invented in 1915. Expensive and touristy; peanut shells are thrown on the floor.'},
+ {c:'fort-canning',pick:1,n:'Fort Canning Park',a:'Civic District',lat:1.2945,lng:103.8465,d:50,th:['relaxed','culture','nature'],price:'Free',o:[T(7),T(18)],src:'sheet',why:'A hill park above the city centre, once the site of the colonial fort and before that a royal palace. The spiral staircase inside a ring of trees is the photograph people come for — go early.'},
+ {c:'clarke-quay',pick:1,n:'Clarke Quay + river cruise',a:'Civic District',lat:1.2906,lng:103.8465,d:70,th:['relaxed','luxury','nightlife'],price:'S$28 cruise',o:[T(13),T(23)],src:'sheet',why:'A stretch of restored riverside warehouses, now bars and restaurants. Small bumboat cruises down to Marina Bay leave from here.'},
+
+ {c:'little-india',pick:1,n:'Little India + Tekka Centre',a:'Little India',lat:1.3063,lng:103.8500,d:60,th:['culture','food','shopping'],price:'Free',o:[T(8),T(21)],src:'sheet',why:'The Indian quarter — gold shops, garland sellers and music shops, plus the Tekka market, which sells food downstairs and fabric upstairs.'},
+ {c:'veeramakaliamman',n:'Sri Veeramakaliamman Temple',a:'Little India',lat:1.3065,lng:103.8520,d:30,th:['culture'],price:'Free',o:[T(8),T(12)],src:'sheet',why:'A Hindu temple dedicated to the goddess Kali and one of the busiest in the city. Best during a morning prayer.'},
+ {c:'bugis',n:'Bugis Street Market',a:'Little India',lat:1.3005,lng:103.8555,d:55,th:['shopping','nightlife'],price:'Free',o:[T(11),T(22)],src:'sheet',why:'A covered market of several hundred cheap clothes, accessory and snack stalls spread over three floors. Haggling is expected.'},
+ {c:'albert-ctr',n:'Albert Centre Hawker',a:'Little India',lat:1.3028,lng:103.8540,d:50,th:['food'],price:'S$5–10',o:[T(7),T(20)],meal:1,src:'sheet',why:'A plain local hawker centre near Bugis — cheap, busy at lunch, and not aimed at visitors.'},
+
+ {c:'ion',pick:1,n:'ION Orchard',a:'Orchard',lat:1.3040,lng:103.8318,d:70,th:['shopping','luxury','views'],price:'Free',o:[T(10),T(22)],indoor:1,src:'sheet',why:'The main luxury mall on Orchard Road, eight floors above ground and four below, with a viewing deck near the top.'},
+ {c:'takashimaya',n:'Takashimaya / Ngee Ann City',a:'Orchard',lat:1.3030,lng:103.8347,d:60,th:['shopping','luxury'],price:'Free',o:[T(10),T(21,30)],indoor:1,src:'sheet',why:'A Japanese department store on Orchard Road. The basement food hall is the reason to go rather than the shopping.'},
+ {c:'313',n:'313@Somerset + Orchard Gateway',a:'Orchard',lat:1.3009,lng:103.8386,d:55,th:['shopping'],price:'Free',o:[T(10),T(22)],indoor:1,src:'sheet',why:'A mid-market mall on Orchard Road with ordinary high-street brands, linked underground to its neighbours.'},
+ {c:'emerald-hill',n:'Emerald Hill shophouses',a:'Orchard',lat:1.3017,lng:103.8393,d:30,th:['culture'],price:'Free',o:[T(8),T(22)],src:'sheet',why:'A short street of restored Peranakan shophouses with ornate tiled fronts, a minute off Orchard Road and almost always empty.'},
+ {c:'food-opera',n:'Food Opera, ION Orchard',a:'Orchard',lat:1.3040,lng:103.8318,d:50,th:['food'],price:'S$8–15',o:[T(10),T(22)],meal:1,indoor:1,src:'web',why:'An air-conditioned food court beneath ION Orchard serving hawker dishes — the sane lunch on Orchard Road.'},
+
+ {c:'universal',pick:1,n:'Universal Studios Singapore',a:'Sentosa',lat:1.2540,lng:103.8238,d:300,th:['adventure','kids'],price:'S$83',o:[T(10),T(19)],pr:0,src:'sheet',why:'A film-themed amusement park with seven zones and around twenty rides. Compact, but it fills a whole day.'},
+ {c:'oceanarium',pick:1,n:'Singapore Oceanarium',a:'Sentosa',lat:1.2583,lng:103.8203,d:150,th:['relaxed','adventure','kids'],price:'S$44',o:[T(10),T(19)],pr:0,indoor:1,src:'sheet',why:'A very large aquarium, rebuilt and expanded from the old S.E.A. Aquarium, built around a huge open-ocean viewing window. Entirely indoors, so it works in rain.'},
+ {c:'adventure-cove',pick:1,n:'Adventure Cove Waterpark',a:'Sentosa',lat:1.2576,lng:103.8215,d:240,th:['adventure','kids'],price:'S$40',o:[T(10),T(18)],src:'sheet',why:'A water park with slides, a lazy river and a reef you can snorkel in among the fish.'},
+ {c:'siloso-beach',pick:1,n:'Siloso Beach + watersports',a:'Sentosa',lat:1.2560,lng:103.8100,d:120,th:['adventure','relaxed','nature'],price:'Free entry',o:[T(8),T(21)],src:'sheet',why:'The busiest of Sentosa’s three artificial beaches, with beach bars, volleyball and watersports hire. Free to walk onto.'},
+ {c:'fort-siloso',n:'Fort Siloso + Skywalk',a:'Sentosa',lat:1.2583,lng:103.8093,d:80,th:['culture','adventure','views'],price:'Free',o:[T(10),T(18)],src:'sheet',why:'Singapore’s only preserved coastal gun fort, from the Second World War, reached along an 11-storey treetop walkway. Both are free.'},
+ {c:'luge',pick:1,n:'Skyline Luge Sentosa',a:'Sentosa',lat:1.2537,lng:103.8178,d:75,th:['adventure','kids'],price:'S$35',o:[T(11),T(21,30)],src:'sheet',why:'A gravity go-kart you steer down a winding concrete track, with a chairlift back up. One run is over in about four minutes, so buy at least two.'},
+ {c:'cable-car',pick:1,n:'Singapore Cable Car',a:'Sentosa',lat:1.2713,lng:103.8180,d:50,th:['luxury','relaxed','kids','views'],price:'S$30',o:[T(8,45),T(22)],src:'sheet',why:'A cable car running from Mount Faber across the harbour to Sentosa — the slowest way onto the island and much the most scenic.'},
+ {c:'wings-of-time',pick:1,n:'Wings of Time',a:'Sentosa',lat:1.2530,lng:103.8183,d:25,th:['relaxed','nightlife'],price:'S$18',o:[T(19),T(21,15)],fx:[T(19,40),T(20,40)],src:'sheet',why:'An outdoor night show on the beach, projected onto a screen of water jets, with fireworks and lasers. About 20 minutes. The front rows get wet.'},
+ {c:'palawan',n:'Palawan Beach',a:'Sentosa',lat:1.2497,lng:103.8213,d:70,th:['relaxed','nature','kids'],price:'Free',o:[T(7),T(19)],src:'sheet',why:'The quieter family beach on Sentosa, with a rope suspension bridge out to a small islet billed as the southernmost point of continental Asia.'},
+ {c:'madame-tussauds',n:'Madame Tussauds',a:'Sentosa',lat:1.2540,lng:103.8180,d:80,th:['relaxed','kids'],price:'S$40',o:[T(10),T(18)],indoor:1,src:'sheet',why:'A wax-figure museum with a boat ride through a model of Singapore attached. Indoors and air-conditioned.'},
+ {c:'sensoryscape',n:'Sentosa Sensoryscape',a:'Sentosa',lat:1.2545,lng:103.8200,d:45,th:['relaxed','kids','nightlife'],price:'Free',o:[T(19,30),T(22)],src:'sheet',why:'A free walkway of gardens, light and sound linking the two halves of Sentosa. It only works after dark.'},
+ {c:'dolphin',n:'Dolphin Encounter',a:'Sentosa',lat:1.2578,lng:103.8198,d:90,th:['adventure','luxury','kids'],price:'S$73',o:[T(10),T(17)],src:'sheet',why:'A booked session standing in shallow water with Indo-Pacific dolphins, run by the resort. Small groups, and it sells out well ahead.'},
+ {c:'malaysian-food-st',n:'Malaysian Food Street',a:'Sentosa',lat:1.2543,lng:103.8197,d:55,th:['food'],price:'S$8–14',o:[T(10),T(21)],meal:1,src:'web',why:'An indoor food court at Resorts World dressed as a Malaysian street, with hawker stalls — the only sensible lunch on Sentosa.'},
+
+ {c:'night-safari',pick:1,n:'Night Safari',a:'Mandai',lat:1.4025,lng:103.7880,d:180,th:['adventure','nature','kids'],price:'S$55',o:[T(19,15),T(23,30)],fx:[T(19,15)],pr:0,src:'web',why:'A zoo open only after dark, lit so you can watch nocturnal animals while they are awake. A tram covers the large enclosures, then there are walking trails. It is about 50 minutes out of town.'},
+ {c:'zoo',pick:1,n:'Singapore Zoo',a:'Mandai',lat:1.4043,lng:103.7930,d:210,th:['relaxed','adventure','nature','kids'],price:'S$48',o:[T(8,30),T(18)],src:'web',why:'A large zoo built with moats rather than bars, so most enclosures look open. Known for its free-ranging orangutans. Go early, for the heat as much as the animals.'},
+ {c:'ulu-ulu',n:'Ulu Ulu Safari Restaurant',a:'Mandai',lat:1.4035,lng:103.7905,d:50,th:['food'],price:'S$15–25',o:[T(11),T(22,30)],meal:1,src:'web',why:'The main sit-down restaurant in the Mandai zoo complex — useful between the Zoo and the Night Safari, where there is nothing else.'},
+
+ {c:'botanic',pick:1,n:'Singapore Botanic Gardens',a:'Botanic',lat:1.3138,lng:103.8159,d:80,th:['relaxed','nature'],price:'Free',o:[T(5),T(19)],src:'sheet',why:'A 160-year-old botanic garden, UNESCO-listed, free, and open from five in the morning. It still contains a patch of the original rainforest.'},
+ {c:'orchid',pick:1,n:'National Orchid Garden',a:'Botanic',lat:1.3148,lng:103.8164,d:60,th:['relaxed','nature'],price:'S$15',o:[T(8,30),T(19)],src:'sheet',why:'The one ticketed section of the Botanic Gardens — around a thousand orchid species, in flower all year.'},
+ {c:'casa-verde',n:'Casa Verde, Botanic Gardens',a:'Botanic',lat:1.3130,lng:103.8156,d:50,th:['food'],price:'S$12–20',o:[T(7,30),T(19)],meal:1,src:'web',why:'A garden café at the Botanic Gardens gate, and the only food inside the park.'},
+ {c:'jurong-lake',n:'Jurong Lake Gardens + Chinese Garden',a:'Jurong',lat:1.3396,lng:103.7268,d:90,th:['relaxed','nature'],price:'Free',o:[T(7),T(19)],src:'sheet',why:'A lake park out in the west with Chinese and Japanese gardens, pagodas and a stone bridge. Free, and very quiet.'},
+ {c:'jewel',pick:1,n:'Jewel Changi + Rain Vortex',a:'Changi',lat:1.3601,lng:103.9890,d:90,th:['shopping','relaxed','kids'],price:'Free',o:[T(10),T(22)],indoor:1,src:'sheet',why:'A glass dome attached to Changi Airport holding a 40 m indoor waterfall ringed by a terraced garden, with shops around it.'},
+ {c:'east-coast',n:'East Coast Lagoon Food Village',a:'East Coast',lat:1.3070,lng:103.9350,d:60,th:['food','relaxed','nature'],price:'S$6–12',o:[T(11),T(22)],meal:1,src:'sheet',why:'A hawker centre standing directly on the beach, known for barbecued seafood and satay.'},
+ {c:'ice-cream',pick:1,n:'Museum of Ice Cream',a:'Dempsey',lat:1.3055,lng:103.8098,d:80,th:['relaxed','shopping','kids'],price:'S$42',o:[T(10),T(21)],indoor:1,src:'sheet',why:'A series of brightly coloured rooms built for photographs, with unlimited ice cream included in the ticket.'},
+// --- found by the Gemini pipeline, added as fillers (pick:0) ---
+// Prose is the pipeline's; hours and dwell times are set by hand
+// because it returned 1 set of opening hours across 60 places.
+ {c:'tiong-bahru',n:'Tiong Bahru',a:'Tiong Bahru',lat:1.2862,lng:103.8272,d:75,th:['culture','food','relaxed'],price:'Free',o:[T(8),T(21)],src:'pipeline',why:'Singapore\'s oldest public housing estate, built in the 1930s in curved art-deco streets. Now full of independent bakeries, bookshops and coffee, and still residential.'},
+ {c:'ann-siang',n:'Ann Siang Hill & Club Street',a:'Chinatown',lat:1.2803,lng:103.8456,d:45,th:['nightlife','culture','food'],price:'Free',o:[T(11),T(23)],src:'pipeline',why:'Two short hillside streets of restored shophouses just above Chinatown, quiet by day and full of bars and restaurants after dark.'},
+ {c:'joo-chiat',n:'Joo Chiat & Katong',a:'East Coast',lat:1.3106,lng:103.9015,d:70,th:['culture','food'],price:'Free',o:[T(9),T(21)],src:'pipeline',why:'The Peranakan quarter in the east — rows of shophouses painted in pastel colours, and the home of katong laksa.'},
+ {c:'thian-hock-keng',n:'Thian Hock Keng Temple',a:'Chinatown',lat:1.2814,lng:103.8474,d:30,th:['culture'],price:'Free',o:[T(7,30),T(17,30)],src:'pipeline',why:'One of the oldest Chinese temples in Singapore, built in 1840 by Hokkien sailors to thank the sea goddess for their crossing. Built without a single nail.'},
+ {c:'haw-par-villa',n:'Haw Par Villa',a:'Pasir Panjang',lat:1.2825,lng:103.7818,d:90,th:['culture','kids'],price:'Free',o:[T(9),T(19)],src:'pipeline',why:'A free park of over a thousand painted statues illustrating Chinese myths, built by the brothers behind Tiger Balm. Strange, lurid and unlike anywhere else.'},
+ {c:'fountain-wealth',n:'Fountain of Wealth',a:'Marina Bay',lat:1.2948,lng:103.8589,d:20,th:['views'],price:'Free',o:[T(9),T(22)],src:'pipeline',why:'A bronze ring fountain in the middle of Suntec City, once listed as the largest in the world. There is a light and music show in the evening.'},
+ {c:'sam',n:'Singapore Art Museum',a:'Chinatown',lat:1.2719,lng:103.8371,d:80,th:['culture'],price:'S$20',o:[T(10),T(19)],src:'pipeline',why:'The national collection of modern and contemporary Southeast Asian art. Now at Tanjong Pagar Distripark, a working port warehouse, while its original building is rebuilt.'},
+ {c:'bukit-timah-stn',n:'Bukit Timah Railway Station',a:'Bukit Timah',lat:1.3343,lng:103.7811,d:40,th:['culture','nature'],price:'Free',o:[T(7),T(19)],src:'pipeline',why:'A disused colonial railway station on the old line to Malaysia, now the middle of a green corridor walk along the lifted tracks.'},
+ {c:'jacob-ballas',n:'Jacob Ballas Children\'s Garden',a:'Botanic',lat:1.3215,lng:103.8188,d:60,th:['kids','nature'],price:'Free',o:[T(8),T(19)],src:'pipeline',why:'A free garden inside the Botanic Gardens built for children — treehouses, a water play area, slides and a maze. Adults must be accompanied by a child.'},
+ {c:'skyhelix',n:'SkyHelix Sentosa',a:'Sentosa',lat:1.2550,lng:103.8176,d:30,th:['views','adventure'],price:'S$20',o:[T(10),T(21,30)],src:'pipeline',why:'An open-air gondola that rotates as it rises 79 m above Sentosa, with your feet hanging. The highest open-air viewpoint in Singapore.'},
+ {c:'lantern',n:'Lantern Rooftop Bar',a:'Marina Bay',lat:1.2833,lng:103.8534,d:60,th:['nightlife','luxury','views'],price:'S$25+',o:[T(16),T(24)],src:'pipeline',why:'A rooftop bar on the Fullerton Bay Hotel looking straight across the water at Marina Bay Sands. Expensive, and the view is the point.'},
+];
+
+/* Where you sleep, if you say. A fixed list rather than a free-text box
+   because the page has no geocoder — a typed address could not be placed. */
+const HOTELS=[
+ ['', "Not sure yet — don't use one"],
+ ['marina-bay','Marina Bay',1.2838,103.8591],
+ ['orchard','Orchard Road',1.3048,103.8318],
+ ['chinatown','Chinatown / Tanjong Pagar',1.2810,103.8450],
+ ['bugis','Bugis / Kampong Glam',1.3005,103.8555],
+ ['riverside','Clarke Quay / Riverside',1.2895,103.8465],
+ ['little-india','Little India',1.3065,103.8495],
+ ['novena','Novena / Newton',1.3200,103.8430],
+ ['katong','Katong / Joo Chiat',1.3060,103.9000],
+ ['sentosa','Sentosa',1.2540,103.8200],
+ ['changi','Changi / East Coast',1.3550,103.9450],
+];
+const THEMES=[['adventure','Adventurous'],['relaxed','Relaxed'],['nature','Nature & wildlife'],
+  ['kids','With kids'],['views','Views & skyline'],['nightlife','Nightlife'],
+  ['luxury','Luxury'],['shopping','Shopping'],['culture','Culture & heritage'],['food','Food']];
+
+const MINE=[
+ {d:'Day 1 — more walking',s:[['Morning','Sultan Mosque + Muscat Street + Haji Lane'],
+   ['Post lunch','Flower Dome + Cloud Forest (S$32)'],
+   ['Before sunset','Gardens by the Bay + OCBC Skyway + Supertree Observatory'],
+   ['19:45 / 20:45','Garden Rhapsody (Christmas Special)'],['Night','Marina Bay Sands'],
+   ['20:00 / 21:00','Spectra light show'],['Night','Helix Bridge, Jubilee Bridge, Merlion']]},
+ {d:'Day 2 — Sentosa',s:[['Morning','Silos Skywalk + Fort Siloso'],
+   ['Post lunch','Singapore Oceanarium'],['Before sunset','Siloso Beach + watersports, or Skyline Luge'],
+   ['After 19:30','Sensory Scape'],['19:40 / 20:40','Wings of Time (S$16–18)']]},
+ {d:'Day 3 — museum + shopping',s:[['08:30','Merlion Park'],
+   ['Before 10:30','CapitaSpring Rooftop Garden (book 14d ahead)'],
+   ['Before lunch','Buddha Tooth Relic + Sri Mariamman Temple'],
+   ['Post lunch','National Gallery or Asian Civilisations Museum'],
+   ['Before sunset','Orchard: 313, Orchard Gateway, ION, Takashimaya'],
+   ['Evening','maybe Museum of Ice Cream']]},
+];
+
+/* ---------- geography, travel and how you get there ---------- */
+function km(a,b){const R=6371,r=x=>x*Math.PI/180;
+  const dLat=r(b.lat-a.lat),dLng=r(b.lng-a.lng);
+  const s=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));}
+function travel(a,b){
+  if(!a||!b) return 0;
+  const d=km(a,b); let t=9+d*3.1;
+  if(a.a!=='Sentosa'&&b.a==='Sentosa') t+=18;
+  if(a.a==='Sentosa'&&b.a!=='Sentosa') t+=18;
+  if(a.a===b.a) t=Math.min(t,d<0.6?7:14);
+  return Math.round(t/5)*5;
+}
+/* how, not just how long */
+function hop(a,b){
+  const d=km(a,b), mins=travel(a,b);
+  const sa=MRT[a.c], sb=MRT[b.c];
+  const leg=(sa&&sb&&sa.station!==sb.station) ? `${sa.station} → ${sb.station}` : '';
+  if(a.a===b.a&&d<1.1) return {icon:'🚶',how:'Walk',mins};
+  if(b.a==='Sentosa'&&a.a!=='Sentosa')
+    return {icon:'🚡',how:`MRT${sa?' from '+sa.station:''} to HarbourFront, then the Sentosa Express`,mins};
+  if(a.a==='Sentosa'&&b.a!=='Sentosa')
+    return {icon:'🚡',how:`Sentosa Express to HarbourFront, then MRT${sb?' to '+sb.station:''}`,mins};
+  if(a.a==='Mandai'||b.a==='Mandai')
+    return {icon:'🚕',how:'Taxi or Grab — Mandai has no MRT station',mins};
+  if(d>11) return {icon:'🚕',how:leg?`Taxi, or MRT ${leg} with a change`:'Taxi, or MRT with a change',mins};
+  return {icon:'🚇',how:leg?`MRT · ${leg}`:'MRT',mins};
+}
+const openAt=(p,t)=>t>=p.o[0]&&t<=p.o[1];
+
+/* ---------- time of day, not clock time ---------- */
+function band(t){
+  if(t<T(11))     return 'Morning';
+  if(t<T(12,30))  return 'Late morning';
+  if(t<T(14,30))  return 'Lunch';
+  if(t<T(17))     return 'Afternoon';
+  if(t<T(19))     return 'Late afternoon';
+  if(t<T(21))     return 'Evening';
+  return 'Night';
+}
+function spend(d){
+  if(d<=30)  return '20–30 mins';
+  if(d<=45)  return '30–45 mins';
+  if(d<=60)  return '45–60 mins';
+  if(d<=80)  return '1–1.5 hrs';
+  if(d<=120) return '1.5–2 hrs';
+  if(d<=180) return '2–3 hrs';
+  if(d<=240) return '3–4 hrs';
+  // Universal is 5 hours in a 12-hour day, so "most of the day" overstated it
+  // and contradicted the three stops the planner then put after it.
+  if(d<=300) return '4–5 hrs';
+  if(d<=360) return '5–6 hrs';
+  return 'most of the day';
+}
+/* People do not arrive at 10:15. Round to the nearest half hour and say
+   "around 10am" — the only times that stay exact are the shows, which are
+   exact in reality. */
+/* exact, but in the same 12-hour voice as approx() — a show is 7.45pm, not 19:45 */
+function exact12(t){
+  const h=Math.floor(t/60)%24, m=t%60;
+  const ap=h<12?'am':'pm', h12=(h%12)||12;
+  return `${h12}${m?'.'+String(m).padStart(2,'0'):''}${ap}`;
+}
+function approx(t){
+  const r=Math.floor(t/30)*30;   // floor, not round: a 10:15 start reads
+                                 // "around 10am", which is when you'd set off
+  let h=Math.floor(r/60)%24, m=r%60;
+  const ap=h<12?'am':'pm'; let h12=h%12; if(h12===0) h12=12;
+  return `${h12}${m?'.'+String(m).padStart(2,'0'):''}${ap}`;
+}
+
+/* ---------- the scheduler ---------- */
+const PACE={
+  relaxed :{stops:4,end:T(20,30),slack:20},
+  balanced:{stops:5,end:T(21,30),slack:10},
+  packed  :{stops:7,end:T(22,45),slack:0},
+};
+
+function plan(nights,themes,musts,pace,hotel){
+  const cfg=PACE[pace], days=nights, notes=[];
+  const byCode=Object.fromEntries(P.map(p=>[p.c,p]));
+  const must=musts.map(c=>byCode[c]).filter(Boolean);
+
+  const buckets=Array.from({length:days},()=>[]);
+  const areas={}; must.forEach(m=>{(areas[m.a]=areas[m.a]||[]).push(m);});
+  const groups=Object.values(areas).sort((a,b)=>
+      b.reduce((s,x)=>s+x.d,0)-a.reduce((s,x)=>s+x.d,0));
+  groups.forEach(g=>{
+    g.sort((a,b)=>(a.fx?a.fx[0]:a.o[0])-(b.fx?b.fx[0]:b.o[0]));
+    const dur=g.reduce((s,x)=>s+x.d,0);
+    let best=-1,bestScore=Infinity;
+    buckets.forEach((b,ix)=>{
+      const load=b.reduce((s,x)=>s+x.d,0);
+      if(load+dur>600) return;
+      const far=b.length?Math.min(...b.map(x=>km(x,g[0]))):0;
+      const sc=load+far*16;
+      if(sc<bestScore){bestScore=sc;best=ix;}
+    });
+    if(best<0) best=buckets.map((b,ix)=>[ix,b.reduce((s,x)=>s+x.d,0)])
+                           .sort((a,b)=>a[1]-b[1])[0][0];
+    g.forEach(m=>buckets[best].push(m));
+  });
+
+  const used=new Set(must.map(m=>m.c));
+  const out=[];
+
+  for(let dy=0;dy<days;dy++){
+    const anchors=buckets[dy].slice();
+    let t=T(9,30), cur=null, stops=[], lunched=false, dined=false;
+    // Starting from the hotel is not a stop you spend time at, but it IS where
+    // the first journey begins — so cur is set and the first leg is real.
+    if(hotel){
+      cur=hotel;
+      stops.push({p:hotel,from:t,to:t,kind:'hotel',hop:null,
+        why:'The day starts from where you are staying'});
+    }
+    anchors.sort((a,b)=>{
+      const av=a.fx?a.fx[0]:(a.pr===1?a.o[0]:a.o[0]+240);
+      const bv=b.fx?b.fx[0]:(b.pr===1?b.o[0]:b.o[0]+240);
+      return av-bv;});
+
+    const place=(p,why,kind,forceT)=>{
+      const tr=cur?travel(cur,p):0, sl=cur?cfg.slack:0;
+      let arr=forceT!=null?forceT:t+tr+sl;
+      if(forceT!=null && forceT<t+tr) return false;
+      if(arr<p.o[0]) arr=p.o[0];
+      if(arr+p.d>p.o[1]) return false;
+      if(arr>cfg.end) return false;
+      stops.push({p,from:arr,to:arr+p.d,why,kind,hop:cur?hop(cur,p):null});
+      t=arr+p.d; cur=p; used.add(p.c); return true;
+    };
+    const mealNear=(win)=>{
+      const c=P.filter(p=>p.meal&&!used.has(p.c)&&openAt(p,win));
+      if(!c.length) return null;
+      c.sort((a,b)=>travel(cur,a)-travel(cur,b)); return c[0];
+    };
+
+    for(const A of anchors){
+      if(!lunched && t>=T(12,15) && (A.fx?A.fx[0]:t)>=T(12,45)){
+        const m=mealNear(Math.max(t+15,T(12,30)));
+        if(m&&place(m,'Lunch — the nearest hawker centre to where you already are','meal')) lunched=true;
+      }
+      if(A.fx){
+        let guard=0, slot=null;
+        while(guard++<9){
+          const need=t+(cur?travel(cur,A):0);
+          slot=A.fx.find(f=>f>=need);
+          if(slot==null) break;
+          if(slot-need<=80) break;
+          if(!dined && need>=T(17,45)){
+            const m=mealNear(t+15);
+            if(m&&place(m,`Dinner before ${A.n}`,'meal')){dined=true;continue;}}
+          if(!lunched && need>=T(12,15) && t<=T(14,30)){
+            const m=mealNear(t+15);
+            if(m&&place(m,'Lunch — nearest hawker centre','meal')){lunched=true;continue;}}
+          const f=pick(cur,t,themes,used,slot,cfg);
+          if(!f||stops.length>=cfg.stops||!place(f,reason(f,cur,themes),'fill')) break;
+        }
+        const need=t+(cur?travel(cur,A):0);
+        const s=A.fx.find(f=>f>=need);
+        if(s!=null){
+          if(s-need>90) stops.push({p:{n:'Free time',a:cur?cur.a:'',o:[0,1440],d:s-need},
+            from:t,to:s-(cur?travel(cur,A):0),kind:'free',hop:null,
+            why:`Nothing left nearby worth adding before ${A.n}. Rest, or stay in ${cur?cur.a:'the area'} and browse.`});
+          place(A,`You chose this. It runs at ${fmt(s)} — the rest of the day is arranged around it`,'anchor',s);
+        } else notes.push(`${A.n}: the last showing is ${fmt(A.fx[A.fx.length-1])} and the day cannot reach it in time.`);
+      }else{
+        if(!dined && t>=T(18)){
+          const m=mealNear(t+15);
+          if(m&&place(m,`Dinner before ${A.n}`,'meal')) dined=true;}
+        place(A,'You chose this — everything else today was arranged around it','anchor');
+      }
+    }
+
+    let guard=0;
+    while(stops.length<cfg.stops && t<cfg.end && guard++<14){
+      if(!lunched && t>=T(12,15) && t<=T(14,30)){
+        const m=mealNear(t+15);
+        if(m&&place(m,'Lunch — nearest hawker centre to your last stop','meal')){lunched=true;continue;}}
+      if(!dined && t>=T(18) && t<=T(20,30)){
+        const m=mealNear(t+15);
+        if(m&&place(m,'Dinner — nearest hawker centre','meal')){dined=true;continue;}}
+      const f=pick(cur,t,themes,used,cfg.end,cfg);
+      if(!f||!place(f,reason(f,cur,themes),'fill')) break;
+    }
+    if(hotel && stops.length>1){
+      const back=travel(cur,hotel);
+      stops.push({p:hotel,from:t+back,to:t+back,kind:'hotel',hop:hop(cur,hotel),
+        why:'Back to your hotel'});
+    }
+    out.push({day:dy,stops});
+  }
+  const unplaced=must.filter(m=>!out.some(d=>d.stops.some(s=>s.p.c===m.c)));
+  return {out,unplaced,notes};
+}
+
+function reason(f,cur,themes){
+  if(cur&&f.a===cur.a) return `Same area as ${cur.n}, so no travel is wasted`;
+  const th=f.th.filter(x=>themes.includes(x))[0];
+  const label={adventure:'the adventurous',relaxed:'the relaxed',luxury:'the luxury',
+    shopping:'the shopping',culture:'the culture',food:'the food'}[th];
+  return th?`Picked for ${label} side of your trip — ${travel(cur,f)} min away`
+           :`Nearest headline sight that is still open — ${travel(cur,f)} min away`;
+}
+
+function pick(cur,t,themes,used,limit,cfg){
+  const start=t+(cur?cfg.slack:0);
+  const c=P.filter(p=>!used.has(p.c)&&!p.meal&&!p.fx)
+    .filter(p=>{const arr=Math.max(start+travel(cur,p),p.o[0]);
+                return arr+p.d<=p.o[1] && arr+p.d<=limit;});
+  if(!c.length) return null;
+  c.forEach(p=>{
+    let s=0; const th=p.th.filter(x=>themes.includes(x)).length;
+    s+=th*30; if(themes.length&&!th) s-=22;
+    if(p.pr===0) s+=16;
+    if(cur&&p.a===cur.a) s+=34;
+    s-=travel(cur,p)*0.9;
+    if(p.o[1]-p.o[0]<300) s+=10;
+    p._s=s;});
+  c.sort((a,b)=>b._s-a._s); return c[0];
+}
+
+/* ---------- the day, drawn on the actual island ----------
+   Two jobs, so two views. The main map zooms to the day's own cluster, close
+   enough to see the shape of the route and read the place names. The inset in
+   the corner shows the whole island with a box round that area, so you can
+   still tell at a glance whether the day is in town, out at Sentosa, or a long
+   way north — which is what tells you how far it is from wherever you sleep. */
+function dayMap(stops){
+  const pts=stops.filter(s=>s.p&&s.p.lat&&s.kind!=='hotel');
+  const home=stops.find(s=>s.kind==='hotel');
+  if(pts.length<2) return '';
+  const W=620, H=340;
+
+  // zoom to the cluster, but never closer than ~2.5 km or a tight day
+  // would render at street level with no context at all
+  const cLat=pts.reduce((a,s)=>a+s.p.lat,0)/pts.length;
+  const cLng=pts.reduce((a,s)=>a+s.p.lng,0)/pts.length;
+  const homeNear = home && km({lat:cLat,lng:cLng},home.p) < 6;
+  const all=homeNear?pts.concat([home]):pts;
+  const lats=all.map(s=>s.p.lat), lngs=all.map(s=>s.p.lng);
+  let w=Math.min(...lngs), e=Math.max(...lngs),
+      s0=Math.min(...lats), n=Math.max(...lats);
+  const padX=Math.max((e-w)*0.35,0.011), padY=Math.max((n-s0)*0.35,0.007);
+  w-=padX; e+=padX; s0-=padY; n+=padY;
+  // hold the frame's aspect so the coastline is not stretched
+  const aspect=W/H;
+  const fit=()=>{const cw=e-w, ch=n-s0;
+    if(cw/ch<aspect){const m=(ch*aspect-cw)/2;w-=m;e+=m;}
+    else{const m=(cw/aspect-ch)/2;s0-=m;n+=m;}};
+  fit();
+  // Reserve the bottom-left corner for the locator inset by growing the frame
+  // that way, so no pin can ever land underneath it. Moving the inset around
+  // just moved which pin it covered.
+  w-=(e-w)*((152+20)/W);
+  s0-=(n-s0)*((92+20)/H);
+  fit();
+
+  const px=l=>((l-w)/(e-w))*W, py=l=>H-((l-s0)/(n-s0))*H;
+  const land=MAP.rings.map(r=>'M'+r.map(([x,y])=>px(x).toFixed(1)+','+py(y).toFixed(1)).join('L')+'Z').join(' ');
+  const seq=homeNear?[home].concat(pts).concat([home]):pts;
+  const route=seq.map((p,i)=>(i?'L':'M')+px(p.p.lng).toFixed(1)+','+py(p.p.lat).toFixed(1)).join('');
+  const homePin=homeNear?`<g><circle cx="${px(home.p.lng).toFixed(1)}" cy="${py(home.p.lat).toFixed(1)}" r="11"
+      fill="#141311" stroke="#fff" stroke-width="2.4"/>
+    <text x="${px(home.p.lng).toFixed(1)}" y="${(py(home.p.lat)+4).toFixed(1)}" text-anchor="middle"
+      font-size="11">🏠</text></g>`:'';
+
+  const xy=pts.map(st=>[px(st.p.lng),py(st.p.lat)]);
+  let tight=false;
+  for(let i=0;i<xy.length&&!tight;i++)
+    for(let j=i+1;j<xy.length;j++)
+      if(Math.hypot(xy[i][0]-xy[j][0],xy[i][1]-xy[j][1])<46){tight=true;break;}
+  const placed=[];
+  const dots=pts.map((st,i)=>{
+    const [x,y]=xy[i];
+    const col=st.kind==='anchor'?'#1D4ED8':st.kind==='meal'?'#166534':'#9A3412';
+    const pin=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${col}" stroke="#fff" stroke-width="2.4"/>
+      <text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${i+1}</text>`;
+    if(tight) return `<g>${pin}</g>`;
+    const right=x<W-150;
+    let ly=y+4;
+    while(placed.some(q=>Math.abs(q.x-x)<120 && Math.abs(q.y-ly)<12)) ly+=12;
+    placed.push({x,y:ly});
+    const nm=st.p.n.length>24?st.p.n.slice(0,23)+'…':st.p.n;
+    return `<g>${pin}<text x="${(right?x+14:x-14).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?'start':'end'}"
+        font-size="11.5" fill="#3D382E" style="paint-order:stroke;stroke:#fff;stroke-width:3.4px">${nm}</text></g>`;}).join('');
+
+  // locator inset — whole island, with a box round the area above
+  const B=MAP.bounds, IW=152, IH=92;
+  const ix=l=>((l-B.w)/(B.e-B.w))*IW, iy=l=>IH-((l-B.s)/(B.n-B.s))*IH;
+  const iland=MAP.rings.map(r=>'M'+r.map(([x,y])=>ix(x).toFixed(1)+','+iy(y).toFixed(1)).join('L')+'Z').join(' ');
+  const bx=ix(w), by=iy(n), bw=Math.max(7,ix(e)-ix(w)), bh=Math.max(6,iy(s0)-iy(n));
+  const inset=`<g transform="translate(10,${H-IH-10})">
+    <rect width="${IW}" height="${IH}" fill="#EAF2F7" stroke="#C7BEAA" stroke-width="1" rx="4"/>
+    <path d="${iland}" fill="#E2DCCB" stroke="#C0B7A3" stroke-width=".6"/>
+    <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
+      fill="#9A3412" fill-opacity=".18" stroke="#9A3412" stroke-width="1.4" rx="2"/>
+  </g>`;
+
+  const areas=[...new Set(pts.map(p=>p.p.a))];
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <rect width="${W}" height="${H}" fill="#DCEAF2"/>
+    <path d="${land}" fill="#F2EEE3" stroke="#C7BEAA" stroke-width="1" stroke-linejoin="round"/>
+    <path d="${route}" fill="none" stroke="#9A3412" stroke-width="2.1"
+      stroke-dasharray="5 5" stroke-linejoin="round" opacity=".9"/>
+    ${homePin}${dots}
+    <text x="13" y="22" font-size="12.5" font-weight="700" fill="#7F2A0F"
+      style="paint-order:stroke;stroke:#fff;stroke-width:3.5px">${areas.join(' · ')}</text>
+    ${inset}
+  </svg>`;
+}
+
+/* ---------------- UI ---------------- */
+const $=s=>document.querySelector(s);
+let themes=[], musts=[], showCmp=false, built=false;
+
+$('#themes').innerHTML=THEMES.map(([k,l])=>`<div class="chip" data-th="${k}">${l}</div>`).join('');
+$('#themes').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+  c.classList.toggle('on');const k=c.dataset.th;
+  themes.includes(k)?themes=themes.filter(x=>x!==k):themes.push(k);
+  if(built) render();};
+
+const CATALOGUE=[
+ ['Marina Bay & the waterfront',['supertree','flower-dome','cloud-forest','garden-rhapsody','spectra','mbs-skypark','capitaspring','flyer']],
+ ['Sentosa',['universal','oceanarium','adventure-cove','luge','wings-of-time','cable-car','siloso-beach']],
+ ['Chinatown, Little India & Kampong Glam',['buddha-tooth','sri-mariamman','little-india','haji-lane']],
+ ['Civic District & the river',['national-gallery','acm','clarke-quay','fort-canning']],
+ ['Orchard & the gardens',['ion','orchid','botanic','ice-cream']],
+ ['Further out — Mandai & Changi',['night-safari','zoo','jewel']],
+];
+const AREAS=['Marina Bay','Sentosa','Chinatown','Kampong Glam','Civic District',
+  'Little India','Orchard','Mandai','Botanic','Changi','East Coast','Jurong','Dempsey'];
+let showAll=false;
+function card(p){
+  const e=ENRICH[p.c]||{};
+  const img=e.photo?`style="background-image:url('${e.photo}')"`:'';
+  return `<div class="pc${musts.includes(p.c)?' on':''}" data-c="${p.c}">
+    <div class="ph${e.photo?'':' none'}" ${img}>${e.photo?'':'<span>no photo</span>'}
+      <span class="pz">${p.price}</span><span class="tick">✓</span></div>
+    <div class="bd"><div class="t">${p.n}</div>
+    <div class="w">${p.why||e.pdesc||e.desc||''}</div></div></div>`;
+}
+function renderExps(){
+  const byCode=Object.fromEntries(P.map(p=>[p.c,p]));
+  const picked=new Set(CATALOGUE.flatMap(([,cs])=>cs));
+  let html=CATALOGUE.map(([label,cs])=>
+    `<div class="areahead">${label}</div><div class="grid">`+
+    cs.map(c=>byCode[c]).filter(Boolean).map(card).join('')+`</div>`).join('');
+  if(showAll){
+    const rest=P.filter(p=>!p.meal&&!picked.has(p.c));
+    const areas=[...new Set(rest.map(p=>p.a))];
+    html+=areas.map(a=>`<div class="areahead">${a} — also here</div><div class="grid">`+
+      rest.filter(p=>p.a===a).map(card).join('')+`</div>`).join('');
+  }
+  $('#exps').innerHTML=html+
+    `<div style="margin-top:16px"><button class="ghost" id="more">${showAll
+      ? 'Show only the headline attractions'
+      : `Show everything else too (${P.filter(p=>!p.meal&&!picked.has(p.c)).length} more)`}</button></div>`;
+  $('#more').onclick=()=>{showAll=!showAll;renderExps();};
+}
+renderExps();
+$('#exps').onclick=e=>{const c=e.target.closest('.pc');if(!c)return;
+  c.classList.toggle('on');const k=c.dataset.c;
+  musts.includes(k)?musts=musts.filter(x=>x!==k):musts.push(k);
+  $('#count').textContent=musts.length?`${musts.length} selected`:'';
+  if(built) render();};
+
+$('#hotel').innerHTML=HOTELS.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('');
+$('#hotel').onchange=()=>{if(built) render();};
+$('#pace').onchange=()=>{if(built) render();};
+$('#nights').onchange=()=>{if(built) render();};
+$('#cmp').onclick=()=>{showCmp=!showCmp;$('#cmp').classList.toggle('on',showCmp);if(built)render();};
+$('#build').onclick=()=>{built=true;render();};
+
+function render(){
+  const nights=+$('#nights').value, pace=$('#pace').value;
+  const startD=new Date($('#start').value+'T00:00:00');
+  if(!musts.length){$('#out').innerHTML=`<div class="warn"><b>Pick at least one must-have.</b>
+    The whole idea is that the itinerary is built around what you would book first — without one there is nothing to build around.</div>`;return;}
+  const hk=$('#hotel').value;
+  const hrow=HOTELS.find(x=>x[0]===hk);
+  const hotel=hrow&&hrow[0]?{c:'__hotel',n:'Your hotel — '+hrow[1],a:hrow[1],
+                       lat:hrow[2],lng:hrow[3],d:0,th:[],price:'',o:[0,1440]}:null;
+  const {out,unplaced,notes}=plan(nights,themes,musts,pace,hotel);
+
+  let h='';
+  if(unplaced.length) h+=`<div class="warn"><b>${unplaced.length} must-have${unplaced.length>1?'s':''} would not fit:</b> `+
+    unplaced.map(u=>u.n).join(', ')+`. At this pace ${nights} night${nights>1?'s':''} is not enough — add a night, loosen the pace, or drop one.</div>`;
+  else h+=`<div class="ok">All ${musts.length} must-have${musts.length>1?'s':''} placed. Everything else was chosen to sit near them. <b>Change the pace above and this redraws.</b></div>`;
+  notes.forEach(n=>h+=`<div class="warn">${n}</div>`);
+
+  const gen=out.map(d=>{
+    const dt=new Date(startD); dt.setDate(dt.getDate()+d.day);
+    const areas=[...new Set(d.stops.filter(s=>s.p.a).map(s=>s.p.a))];
+    let last='', body='';
+    d.stops.forEach(s=>{
+      if(s.kind!=='hotel'){
+        const b=band(s.from);
+        if(b!==last){body+=`<div class="band">${b}</div>`;last=b;}
+      }
+      if(s.hop) body+=`<div class="hop">${s.hop.icon} <b>${s.hop.how}</b> · about ${s.hop.mins} min</div>`;
+      const e=ENRICH[s.p.c]||{};
+      const th=e.photo?`style="background-image:url('${e.photo}')"`:'';
+      if(s.kind==='hotel'){
+        if(s.hop) body+=`<div class="hop">${s.hop.icon} <b>${s.hop.how}</b> · about ${s.hop.mins} min</div>`;
+        body+=`<div class="st home"><div class="thumb hm">🏠</div><div>
+          <div class="nm">${s.p.n}</div><div class="why">${s.why}</div></div>
+          <div class="meta"><div class="md">${s.why.startsWith('Back')?'end of day':'start'}</div></div></div>`;
+        return;
+      }
+      const free = s.kind==='free', gap = s.to-s.from;
+      const when = free ? '' : (s.p.fx
+            ? `<small>show at</small>${exact12(s.from)}`
+            : `<small>around</small>${approx(s.from)}`);
+      const dur  = free
+            ? (gap>=90?`${Math.round(gap/30)/2} hrs free`:`${gap} mins free`)
+            : spend(s.p.d);
+      const cost = free||!s.p.price ? ''
+            : `<div class="mc ${/free/i.test(s.p.price)?'free':'paid'}">${s.p.price}</div>`;
+      body+=`<div class="st"><div class="thumb" ${th}></div><div>
+        <div class="nm"><span class="pinno">${(d.stops.filter(x=>x.p&&x.p.lat&&x.kind!=='hotel').indexOf(s))+1}</span>${s.p.n}`+
+        (s.kind==='anchor'?'<span class="tag t-anchor">anchor</span>':'')+
+        (s.p.fx?'<span class="tag t-fixed">fixed</span>':'')+
+        (s.kind==='meal'?'<span class="tag t-meal">meal</span>':'')+
+        `</div>`+
+        (s.p.why||e.pdesc||e.desc?`<div class="ds">${s.p.why||e.pdesc||e.desc}</div>`:'')+
+        (e.ptip?`<div class="tip">💡 ${e.ptip}</div>`:'')+
+        `<div class="why">${s.why}</div>`+
+        (e.url?`<a class="src" href="${e.url}" target="_blank">Wikipedia</a>`:'')+
+        `</div>
+        <div class="meta">${when?`<div class="mt${s.p.fx?' fx':''}">${when}</div>`:''}
+          <div class="md">${dur}</div>${cost}</div></div>`;});
+    return `<div class="day"><h3>Day ${d.day+1} — ${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</h3>
+      <div class="dmeta">${areas.join(' · ')} — ${d.stops.filter(s=>s.kind!=='free'&&s.kind!=='hotel').length} stops</div>
+      ${dayMap(d.stops)}${body}</div>`;
+  }).join('');
+
+  const mine=MINE.slice(0,nights).map(m=>
+    `<div class="day mine"><h3>${m.d}</h3><div class="dmeta">from your sheet</div>`+
+    m.s.map(x=>`<div class="st"><div class="tm">${x[0]}</div><div class="nm">${x[1]}</div></div>`).join('')+`</div>`).join('');
+
+  $('#out').innerHTML=h+(showCmp
+    ? `<div class="cols cmp"><div><p class="panel-h">Generated</p>${gen}</div>
+       <div><p class="panel-h">Yours, from the sheet</p>${mine}</div></div>`
+    : `<div class="cols">${gen}</div>`);
+}
+</script>
+</div></body></html>
